@@ -12,7 +12,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
@@ -45,6 +45,13 @@ jobs:
             $proc = Start-Process -FilePath $setup -ArgumentList $argsList -PassThru -Wait
             if ($proc.ExitCode -ne 0) { throw "Installation failed $($proc.ExitCode)" }
             if (!(Test-Path "$install/SuiYiIME.dll")) { throw 'Missing installed keyboard' }
+            $classId = '{B7DFBC79-F966-4558-B059-9BC60DA9418C}'
+            $comPath = "HKLM:\SOFTWARE\Classes\CLSID\$classId\InprocServer32"
+            $tipPath = "HKLM:\SOFTWARE\Microsoft\CTF\TIP\$classId"
+            Write-Host "Registered class" (Test-Path $comPath) "Registered profile" (Test-Path $tipPath)
+            if (Test-Path "$tipPath\LanguageProfile") {
+              Get-ChildItem "$tipPath\LanguageProfile" | Select-Object -ExpandProperty PSChildName
+            }
             & "$root/ime_test.exe" --profile
             if ($LASTEXITCODE) { throw "Profile check failed $LASTEXITCODE" }
           } finally {
@@ -61,7 +68,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78

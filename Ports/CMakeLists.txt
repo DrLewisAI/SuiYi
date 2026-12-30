@@ -40,7 +40,7 @@ if(WIN32)
   endif()
   target_link_libraries(SuiYi PRIVATE translate winhttp advapi32 gdi32 user32)
   add_executable(ime_test windows/smoke.cpp)
-  target_link_libraries(ime_test PRIVATE ole32 uuid)
+  target_link_libraries(ime_test PRIVATE ole32 oleaut32 uuid)
   foreach(asset "Resources/Pinyin.bin" "Keyboard/PhoneSegments.bin")
     add_custom_command(TARGET SuiYiIME POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${ROOT}/${asset}" "$<TARGET_FILE_DIR:SuiYiIME>/")

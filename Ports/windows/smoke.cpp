@@ -29,27 +29,38 @@ int run(bool installed){
     FreeLibrary(dll);
     std::cout<<"PASS DLL factory, COM interfaces and null context guard\n";
     if(installed){
-        ITfInputProcessorProfileMgr* profiles=nullptr;
-        hr=CoCreateInstance(CLSID_TF_InputProcessorProfiles,nullptr,CLSCTX_INPROC_SERVER,__uuidof(ITfInputProcessorProfileMgr),reinterpret_cast<void**>(&profiles));
-        if(FAILED(hr))return 13;
-        TF_INPUTPROCESSORPROFILE info{};
-        hr=profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,&info);
-        if(hr!=S_OK||info.clsid!=cls){
-            std::cerr<<"Profile not registered "<<std::hex<<hr<<"\n";return 14;
-        }
-        std::cout<<"PASS registered language profile\n";
-        ITfTextInputProcessor* installedIme=nullptr;
-        hr=CoCreateInstance(cls,nullptr,CLSCTX_INPROC_SERVER,IID_ITfTextInputProcessor,reinterpret_cast<void**>(&installedIme));
-        if(FAILED(hr)){std::cerr<<"COM registration "<<std::hex<<hr<<"\n";return 15;}
-        installedIme->Release();
-        // Only TSF may activate a keyboard service. Ask the OS for this
-        // registered profile in the disposable runner's test process.
         ITfThreadMgr* mgr=nullptr;
         hr=CoCreateInstance(CLSID_TF_ThreadMgr,nullptr,CLSCTX_INPROC_SERVER,IID_ITfThreadMgr,reinterpret_cast<void**>(&mgr));
         if(FAILED(hr)||!mgr)return 9;
         TfClientId id=0;
         hr=mgr->Activate(&id);
         if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
+        ITfInputProcessorProfileMgr* profiles=nullptr;
+        hr=CoCreateInstance(CLSID_TF_InputProcessorProfiles,nullptr,CLSCTX_INPROC_SERVER,__uuidof(ITfInputProcessorProfileMgr),reinterpret_cast<void**>(&profiles));
+        if(FAILED(hr))return 13;
+        ITfTextInputProcessor* installedIme=nullptr;
+        hr=CoCreateInstance(cls,nullptr,CLSCTX_INPROC_SERVER,IID_ITfTextInputProcessor,reinterpret_cast<void**>(&installedIme));
+        if(FAILED(hr)){std::cerr<<"COM registration "<<std::hex<<hr<<"\n";return 15;}
+        installedIme->Release();
+        std::cout<<"PASS installed COM class\n";
+        ITfInputProcessorProfiles* legacy=nullptr;
+        if(SUCCEEDED(profiles->QueryInterface(IID_ITfInputProcessorProfiles,reinterpret_cast<void**>(&legacy)))){
+            LANGID activeLang=0;BOOL isEnabled=FALSE;
+            legacy->GetCurrentLanguage(&activeLang);
+            auto check=legacy->IsEnabledLanguageProfile(cls,0x0804,profile,&isEnabled);
+            std::cout<<"Current LANGID "<<std::hex<<activeLang<<" profile lookup "<<check<<" enabled "<<isEnabled<<"\n";
+            BSTR description=nullptr;
+            auto exists=legacy->GetLanguageProfileDescription(cls,0x0804,profile,&description);
+            std::cout<<"Profile description status "<<std::hex<<exists<<"\n";
+            if(description)SysFreeString(description);
+            legacy->Release();
+        }
+        TF_INPUTPROCESSORPROFILE info{};
+        hr=profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,&info);
+        bool registered=hr==S_OK && info.clsid==cls;
+        std::cout<<"Profile registration result "<<std::hex<<hr<<" matches "<<registered<<"\n";
+        // Only TSF may activate a keyboard service. Ask the OS for this
+        // registered profile in the disposable runner's test process.
         hr=profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
         std::cout<<"ActivateProfile result "<<std::hex<<hr<<"\n";
         TF_INPUTPROCESSORPROFILE active{};
@@ -57,6 +68,7 @@ int run(bool installed){
         bool enabled=SUCCEEDED(hr) && read==S_OK && active.clsid==cls && active.guidProfile==profile;
         if(enabled)profiles->DeactivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
         profiles->Release();mgr->Deactivate();mgr->Release();
+        if(!registered)return 14;
         if(!enabled){std::cerr<<"Active profile did not match "<<std::hex<<read<<"\n";return 16;}
         std::cout<<"PASS Windows TSF selected the registered profile\n";
     }
