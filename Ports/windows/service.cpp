@@ -17,7 +17,13 @@ using C=Command;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
 constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
 // Desktop input indicator category (GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT).
-// Do not claim secure desktop or Store-app capabilities.
+// MinGW releases may omit the newer interface from msctf.h. Use its
+// published ABI and IID with both compilers.
+struct ProcessorEx : ITfTextInputProcessor {
+    virtual HRESULT STDMETHODCALLTYPE ActivateEx(ITfThreadMgr*,TfClientId,DWORD) = 0;
+};
+constexpr GUID extended={0x6e4e2102,0xf9cd,0x433d,{0xb4,0x96,0x30,0x3c,0xe0,0x3a,0x65,0x07}};
+constexpr GUID immersive={0x13a016df,0x560b,0x46cd,{0x94,0x7a,0x4c,0x3a,0xf1,0xe0,0xe3,0x5d}};
 constexpr GUID tray={0x25504fb4,0x7bab,0x4bc1,{0x9c,0x69,0xcf,0x81,0x89,0x0f,0x0e,0xf5}};
 constexpr LANGID lang=MAKELANGID(LANG_CHINESE,SUBLANG_CHINESE_SIMPLIFIED);
 constexpr auto desc=L"随译社区版";
@@ -139,13 +145,13 @@ public:
     }
 };
 
-class Service final: public ITfTextInputProcessor,public ITfKeyEventSink,public ITfThreadMgrEventSink,public ITfTextEditSink {
+class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadMgrEventSink,public ITfTextEditSink {
     LONG refs=1;
     ITfThreadMgr* manager=nullptr;
     TfClientId client=0;
     DWORD events=TF_INVALID_COOKIE,edits=TF_INVALID_COOKIE;
     ITfContext* current=nullptr;
-    bool shiftAlone=false,writing=false;
+    bool shiftAlone=false,writing=false,localOnly=false,suspended=false;
     Mapped dictionary{L"Pinyin.bin"},segments{L"PhoneSegments.bin"};
     Dictionary dict{dictionary.bytes,dictionary.size,segments.bytes,segments.size};
     Session state{dict};
@@ -210,16 +216,18 @@ class Service final: public ITfTextInputProcessor,public ITfKeyEventSink,public 
                 state.notice="无法填入或有选区，原文已保留";
             }else state.confirmInsertion(true);
         }
-        if(r.request.id && !job.launch(module,r.request)){
+        if(r.request.id && localOnly){
+            state.receive(r.request.id,{},"此应用仅支持离线全拼");
+        }else if(r.request.id && !job.launch(module,r.request)){
             job.discard();state.receive(r.request.id,{},"无法打开翻译服务");
         }
         page=0;draw();return true;
     }
     bool accepts(WPARAM k)const{
-        if(!current||!dict.available()||protectedContext(current))return false;
+        if(suspended||!current||!dict.available()||protectedContext(current))return false;
         if(GetKeyState(VK_CONTROL)<0||GetKeyState(VK_MENU)<0||GetKeyState(VK_LWIN)<0||GetKeyState(VK_RWIN)<0)return false;
         if(k==VK_SHIFT||k==VK_LSHIFT||k==VK_RSHIFT)return true;
-        if(k==VK_SPACE && GetKeyState(VK_SHIFT)<0)return true;
+        if(k==VK_SPACE && GetKeyState(VK_SHIFT)<0)return !localOnly;
         if(state.latin && !state.translate)return false;
         if(k>='A'&&k<='Z')return state.translate||state.composing()||(!(GetKeyState(VK_CAPITAL)&1)&&GetKeyState(VK_SHIFT)>=0);
         if(k==VK_OEM_7 && state.composing())return true;
@@ -291,6 +299,7 @@ public:
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid,void** out)override{
         if(!out)return E_POINTER;*out=nullptr;
         if(riid==IID_IUnknown||riid==IID_ITfTextInputProcessor)*out=static_cast<ITfTextInputProcessor*>(this);
+        else if(riid==extended)*out=static_cast<ProcessorEx*>(this);
         else if(riid==IID_ITfKeyEventSink)*out=static_cast<ITfKeyEventSink*>(this);
         else if(riid==IID_ITfThreadMgrEventSink)*out=static_cast<ITfThreadMgrEventSink*>(this);
         else if(riid==IID_ITfTextEditSink)*out=static_cast<ITfTextEditSink*>(this);
@@ -298,7 +307,16 @@ public:
         AddRef();return S_OK;
     }
     HRESULT STDMETHODCALLTYPE Activate(ITfThreadMgr* mgr,TfClientId id)override{
+        return ActivateEx(mgr,id,0);
+    }
+    HRESULT STDMETHODCALLTYPE ActivateEx(ITfThreadMgr* mgr,TfClientId id,DWORD flags)override{
         if(!mgr||manager)return E_INVALIDARG;
+        Ref<ITfThreadMgrEx> advanced;
+        DWORD active=0;
+        if(advanced.query(mgr)&&SUCCEEDED(advanced->GetActiveFlags(&active)))flags|=active;
+        localOnly=(flags&TF_TMF_IMMERSIVEMODE)!=0;
+        suspended=(flags&(TF_TMF_SECUREMODE|TF_TMF_UIELEMENTENABLEDONLY))!=0;
+        if(suspended)return S_OK;
         if(!dict.available())return HRESULT_FROM_WIN32(ERROR_BAD_FORMAT);
         manager=mgr;manager->AddRef();client=id;
         Ref<ITfKeystrokeMgr> keyboard;
@@ -420,13 +438,16 @@ static HRESULT registration(bool installing){
                 if(SUCCEEDED(hr)){
                     hr=categories->RegisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                     if(SUCCEEDED(hr))hr=categories->RegisterCategory(cls,tray,cls);
+                    if(SUCCEEDED(hr))hr=categories->RegisterCategory(cls,immersive,cls);
                     if(FAILED(hr)){
+                        categories->UnregisterCategory(cls,tray,cls);
                         categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                         profiles->UnregisterProfile(cls,lang,profile,0);
                     }
                 }
             }else{
                 setProfile(false);
+                categories->UnregisterCategory(cls,immersive,cls);
                 categories->UnregisterCategory(cls,tray,cls);
                 auto a=categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                 auto b=profiles->UnregisterProfile(cls,lang,profile,0);
