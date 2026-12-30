@@ -39,9 +39,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $setup = Join-Path $root 'SuiYi-Windows-x64-test.exe'
           Get-FileHash -Algorithm SHA256 $setup
-          $install = Join-Path $env:RUNNER_TEMP 'SuiYiTest'
+          $install = Join-Path $env:ProgramFiles 'SuiYi Community'
+          if (Test-Path $install) { throw 'Unexpected installed version' }
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires hosted test VM' }
           try {
-            $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$install`"")
+            $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
             $proc = Start-Process -FilePath $setup -ArgumentList $argsList -PassThru -Wait
             if ($proc.ExitCode -ne 0) { throw "Installation failed $($proc.ExitCode)" }
             if (!(Test-Path "$install/SuiYiIME.dll")) { throw 'Missing installed keyboard' }
@@ -55,12 +57,14 @@ jobs:
             # Chinese keyboards are only selectable for a matching input language.
             # This job owns an ephemeral runner. Restore its language list on exit.
             if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires hosted test VM' }
+            Write-Host 'Test session interactive' ([Environment]::UserInteractive)
             $oldLanguages = Get-WinUserLanguageList
             $testLanguages = Get-WinUserLanguageList
             if (!($testLanguages.LanguageTag -contains 'zh-Hans-CN')) {
               $testLanguages.Add('zh-Hans-CN')
               Set-WinUserLanguageList $testLanguages -Force
             }
+            Start-Sleep -Seconds 3
             & "$root/ime_test.exe" --profile
             if ($LASTEXITCODE) { throw "Profile check failed $LASTEXITCODE" }
           } finally {
@@ -69,6 +73,8 @@ jobs:
             if (Test-Path $uninstaller) {
               $proc = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
               if ($proc.ExitCode -ne 0) { throw 'Uninstall failed' }
+              if ((Test-Path "$install/SuiYiIME.dll") -or (Test-Path $comPath) -or (Test-Path "$tipPath\LanguageProfile")) { throw 'Incomplete uninstall' }
+              Write-Host 'PASS file, COM class and profile removal'
             }
           }
           if (Test-Path "$install/SuiYiIME.dll") { throw 'Keyboard was not removed' }

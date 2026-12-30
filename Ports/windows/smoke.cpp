@@ -87,7 +87,14 @@ int run(bool installed){
         int entries=0;bool found=false;
         if(it){
             TF_INPUTPROCESSORPROFILE item{};ULONG n=0;
-            while(it->Next(1,&item,&n)==S_OK && n){entries++;if(item.clsid==cls)found=true;}
+            while(it->Next(1,&item,&n)==S_OK && n){
+                entries++;if(item.clsid==cls)found=true;
+                if(entries==1){
+                    TF_INPUTPROCESSORPROFILE other{};
+                    auto checked=profiles->GetProfile(item.dwProfileType,item.langid,item.clsid,item.guidProfile,item.hkl,&other);
+                    std::cout<<"Existing profile control "<<std::hex<<checked<<"\n";
+                }
+            }
             it->Release();
         }
         std::cout<<"Chinese profiles "<<std::dec<<entries<<" includes ours "<<found<<" enumeration "<<std::hex<<hr<<"\n";
@@ -97,7 +104,8 @@ int run(bool installed){
         std::cout<<"Profile registration result "<<std::hex<<hr<<" matches "<<registered<<"\n";
         // Only TSF may activate a keyboard service. Ask the OS for this
         // registered profile in the disposable runner's test process.
-        hr=profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
+        constexpr DWORD enableForProcess=0x10000001; // TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE
+        hr=profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,enableForProcess);
         if(FAILED(hr) && legacy){
             HRESULT legacyActivation=legacy->ActivateLanguageProfile(cls,0x0804,profile);
             std::cout<<"ActivateLanguageProfile "<<std::hex<<legacyActivation<<"\n";
