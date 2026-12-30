@@ -1,0 +1,426 @@
+#include "platform.h"
+#include "panel.h"
+#include "request.h"
+#include <msctf.h>
+#include <initguid.h>
+#include <inputscope.h>
+#include <atomic>
+#include <memory>
+#include <new>
+#include <algorithm>
+#include <cwchar>
+
+namespace {
+using namespace win;
+using namespace sy;
+using C=Command;
+constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
+constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
+constexpr LANGID lang=MAKELANGID(LANG_CHINESE,SUBLANG_CHINESE_SIMPLIFIED);
+constexpr auto desc=L"随译社区版";
+HINSTANCE module=nullptr;
+std::atomic<long> instances{0};
+
+template<class T> struct Ref {
+    T* ptr=nullptr;
+    Ref()=default;
+    Ref(const Ref&)=delete;
+    Ref& operator=(const Ref&)=delete;
+    ~Ref(){clear();}
+    void clear(){if(ptr){auto old=ptr;ptr=nullptr;old->Release();}}
+    T** out(){clear();return &ptr;}
+    T* operator->()const{return ptr;}
+    bool query(IUnknown* obj){return obj && SUCCEEDED(obj->QueryInterface(__uuidof(T),reinterpret_cast<void**>(out()))) && ptr;}
+    bool create(REFCLSID id){return SUCCEEDED(CoCreateInstance(id,nullptr,CLSCTX_INPROC_SERVER,__uuidof(T),reinterpret_cast<void**>(out()))) && ptr;}
+};
+
+struct Mapped {
+    Handle file,map;
+    const uint8_t* bytes=nullptr;size_t size=0;
+    explicit Mapped(const wchar_t* name){
+        auto dir=folder(module);if(dir.empty())return;
+        file.h=CreateFileW((dir+name).c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        LARGE_INTEGER length{};
+        if(file.h==INVALID_HANDLE_VALUE || !GetFileSizeEx(file.h,&length) || length.QuadPart<=0 || length.QuadPart>64000000)return;
+        map.h=CreateFileMappingW(file.h,nullptr,PAGE_READONLY,0,0,nullptr);
+        if(!map.h)return;
+        bytes=static_cast<const uint8_t*>(MapViewOfFile(map.h,FILE_MAP_READ,0,0,0));
+        if(bytes)size=size_t(length.QuadPart);
+    }
+    ~Mapped(){if(bytes)UnmapViewOfFile(bytes);}
+};
+
+bool protectedContext(ITfContext* context){
+    if(!context)return true;
+    TF_STATUS s{};
+    if(FAILED(context->GetStatus(&s)) || (s.dwDynamicFlags&(TF_SD_READONLY|TF_SD_LOADING)))return true;
+    HWND focus=GetFocus();
+    if(focus && (GetWindowLongPtrW(focus,GWL_STYLE)&ES_PASSWORD)){
+        wchar_t clsName[64]={}; GetClassNameW(focus,clsName,64);
+        if(!_wcsicmp(clsName,L"Edit") || !_wcsnicmp(clsName,L"RichEdit",8))return true;
+    }
+    Ref<ITfCompartmentMgr> compartments;
+    if(compartments.query(context)){
+        for(auto key:{GUID_COMPARTMENT_KEYBOARD_DISABLED,GUID_COMPARTMENT_EMPTYCONTEXT}){
+            Ref<ITfCompartment> item;
+            if(SUCCEEDED(compartments->GetCompartment(key,item.out())) && item.ptr){
+                VARIANT value;VariantInit(&value);
+                item->GetValue(&value);
+                bool blocked=value.vt==VT_I4 && value.lVal!=0;
+                VariantClear(&value);
+                if(blocked)return true;
+            }
+        }
+    }
+    return false;
+}
+
+// TSF grants a short-lived edit cookie. Read only selection metadata and
+// input scope. No surrounding document text is used to create an AI request.
+class Edit final: public ITfEditSession {
+    LONG refs=1;
+    ITfContext* context;
+    std::wstring output;
+    bool allowSelection;
+public:
+    RECT caret{};
+    bool allowed=false,inserted=false,selected=false;
+    Edit(ITfContext* c,const Text& text,bool replace):context(c),output(wide(text)),allowSelection(replace){context->AddRef();++instances;}
+    ~Edit(){context->Release();--instances;}
+    ULONG STDMETHODCALLTYPE AddRef()override{return InterlockedIncrement(&refs);}
+    ULONG STDMETHODCALLTYPE Release()override{ULONG n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id,void** dst)override{
+        if(!dst)return E_POINTER;*dst=nullptr;
+        if(id!=IID_IUnknown && id!=IID_ITfEditSession)return E_NOINTERFACE;
+        *dst=static_cast<ITfEditSession*>(this);AddRef();return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE DoEditSession(TfEditCookie ec)override{
+        TF_SELECTION sel{};ULONG got=0;
+        if(FAILED(context->GetSelection(ec,TF_DEFAULT_SELECTION,1,&sel,&got))||!got||!sel.range)return E_FAIL;
+        Ref<ITfRange> range;range.ptr=sel.range;
+        BOOL empty=FALSE;
+        if(FAILED(range->IsEmpty(ec,&empty)))return E_FAIL;
+        selected=!empty;
+        Ref<ITfReadOnlyProperty> prop;
+        if(SUCCEEDED(context->GetAppProperty(GUID_PROP_INPUTSCOPE,prop.out())) && prop.ptr){
+            VARIANT value;VariantInit(&value);
+            bool privateInput=false;
+            if(SUCCEEDED(prop->GetValue(ec,range.ptr,&value)) && value.vt==VT_UNKNOWN){
+                Ref<ITfInputScope> scope;
+                if(scope.query(value.punkVal)){
+                    InputScope* list=nullptr;UINT size=0;
+                    if(SUCCEEDED(scope->GetInputScopes(&list,&size))){
+                        for(UINT i=0;list && i<size;i++)
+                            if(list[i]==IS_PASSWORD || list[i]==IS_PRIVATE || (int(list[i])>=63 && int(list[i])<=66))
+                                privateInput=true;
+                        CoTaskMemFree(list);
+                    }
+                }
+            }
+            VariantClear(&value);
+            if(privateInput)return E_ACCESSDENIED;
+        }
+        allowed=true;
+        Ref<ITfContextView> view;
+        if(SUCCEEDED(context->GetActiveView(view.out())) && view.ptr){
+            BOOL clipped=FALSE;
+            if(FAILED(view->GetTextExt(ec,range.ptr,&caret,&clipped)))caret={};
+        }
+        if(output.empty())return S_OK;
+        if(!allowSelection && selected)return E_ACCESSDENIED;
+        Ref<ITfInsertAtSelection> ins;
+        if(!ins.query(context))return E_FAIL;
+        HRESULT hr=ins->InsertTextAtSelection(ec,TF_IAS_NOQUERY,output.data(),LONG(output.size()),nullptr);
+        inserted=hr==S_OK;
+        return hr;
+    }
+};
+
+class Service final: public ITfTextInputProcessor,public ITfKeyEventSink,public ITfThreadMgrEventSink,public ITfTextEditSink {
+    LONG refs=1;
+    ITfThreadMgr* manager=nullptr;
+    TfClientId client=0;
+    DWORD events=TF_INVALID_COOKIE,edits=TF_INVALID_COOKIE;
+    ITfContext* current=nullptr;
+    bool shiftAlone=false,writing=false;
+    Mapped dictionary{L"Pinyin.bin"},segments{L"PhoneSegments.bin"};
+    Dictionary dict{dictionary.bytes,dictionary.size,segments.bytes,segments.size};
+    Session state{dict};
+    Panel panel;Translation job;
+    RECT anchor{};
+    unsigned page=0;
+    void forget(){
+        shiftAlone=false;job.discard();state.reset();panel.hide();page=0;anchor={};
+    }
+    void track(ITfContext* c){
+        if(c==current)return;
+        forget();
+        Ref<ITfSource> source;
+        if(current){
+            if(edits!=TF_INVALID_COOKIE && source.query(current))source->UnadviseSink(edits);
+            edits=TF_INVALID_COOKIE;
+            current->Release();current=nullptr;
+        }
+        if(c){
+            current=c;current->AddRef();
+            if(source.query(c))source->AdviseSink(IID_ITfTextEditSink,static_cast<ITfTextEditSink*>(this),&edits);
+        }
+    }
+    bool activeTarget(){
+        if(!manager || !current)return false;
+        Ref<ITfDocumentMgr> doc;
+        Ref<ITfContext> top;
+        return SUCCEEDED(manager->GetFocus(doc.out()))&&doc.ptr&&SUCCEEDED(doc->GetTop(top.out()))&&top.ptr==current;
+    }
+    bool inspect(const Text& text={}){
+        if(!current || protectedContext(current) || !activeTarget())return false;
+        bool write=!text.empty();
+        auto* action=new Edit(current,text,!state.translate);
+        HRESULT result=E_FAIL;
+        writing=write;
+        auto hr=current->RequestEditSession(client,action,TF_ES_SYNC|(write?TF_ES_READWRITE:TF_ES_READ),&result);
+        writing=false;
+        bool ok=SUCCEEDED(hr) && result==S_OK && action->allowed && (!write || action->inserted);
+        if(!write && ok && !panel.state)anchor={};
+        if(!write && ok && (!IsWindowVisible(panel.hwnd)||anchor.bottom<=anchor.top)){
+            anchor=action->caret;
+            if(anchor.bottom<=anchor.top){
+                POINT pt={};
+                HWND focus=GetFocus();
+                if(focus && GetCaretPos(&pt))ClientToScreen(focus,&pt);else GetCursorPos(&pt);
+                anchor={pt.x,pt.y,pt.x+1,pt.y+20};
+            }
+        }
+        action->Release();return ok;
+    }
+    void draw(){panel.show(state,page,anchor);}
+    bool execute(C op,int index=0,const Text& value={}){
+        if(!inspect()){forget();return false;}
+        auto original=state;
+        auto r=state.act(op,index,value);
+        if(!r.handled)return false;
+        if(!state.busy() && job.request)job.discard();
+        if(!r.output.empty()){
+            bool inserted=inspect(r.output);
+            if(!inserted){
+                state=std::move(original);
+                state.notice="无法填入或有选区，原文已保留";
+            }else state.confirmInsertion(true);
+        }
+        if(r.request.id && !job.launch(module,r.request)){
+            job.discard();state.receive(r.request.id,{},"无法打开翻译服务");
+        }
+        page=0;draw();return true;
+    }
+    bool accepts(WPARAM k)const{
+        if(!current||!dict.available()||protectedContext(current))return false;
+        if(GetKeyState(VK_CONTROL)<0||GetKeyState(VK_MENU)<0||GetKeyState(VK_LWIN)<0||GetKeyState(VK_RWIN)<0)return false;
+        if(k==VK_SHIFT||k==VK_LSHIFT||k==VK_RSHIFT)return true;
+        if(k==VK_SPACE && GetKeyState(VK_SHIFT)<0)return true;
+        if(state.latin && !state.translate)return false;
+        if(k>='A'&&k<='Z')return state.translate||state.composing()||(!(GetKeyState(VK_CAPITAL)&1)&&GetKeyState(VK_SHIFT)>=0);
+        if(k==VK_OEM_7 && state.composing())return true;
+        if(k>=VK_OEM_1 && k<=VK_OEM_3)return true;
+        if(k==VK_OEM_7||k==VK_OEM_4||k==VK_OEM_6||k==VK_OEM_5)return state.translate;
+        if(k>='0'&&k<='9')return state.translate||state.composing()||GetKeyState(VK_SHIFT)<0;
+        if(!state.translate&&!state.composing())return false;
+        if(k==VK_PRIOR||k==VK_NEXT)return state.composing();
+        if(k==VK_TAB)return state.translate && state.hasPreview();
+        return k==VK_BACK||k==VK_SPACE||k==VK_RETURN||k==VK_ESCAPE||k==VK_LEFT||k==VK_RIGHT;
+    }
+    bool key(ITfContext* context,WPARAM k,LPARAM flags){
+        track(context);
+        if(k==VK_SHIFT||k==VK_LSHIFT||k==VK_RSHIFT){
+            if(!(flags&(1L<<30)))shiftAlone=true;return true;
+        }
+        shiftAlone=false;
+        if(!accepts(k))return false;
+        bool shift=GetKeyState(VK_SHIFT)<0;
+        if(flags&(1L<<30)){
+            if(k==VK_SPACE||k==VK_RETURN||k==VK_TAB)return true;
+        }
+        if(k==VK_SPACE && shift)return execute(C::Translate);
+        if(state.composing() && !shift){
+            if(k>='1'&&k<='5')return execute(C::Select,int(page*5+k-'1'));
+            if(k==VK_PRIOR||k==VK_OEM_MINUS){if(page)page--;draw();return true;}
+            if(k==VK_NEXT||k==VK_OEM_PLUS){if((page+1)*5<state.choices.size())page++;draw();return true;}
+            if(k==VK_OEM_7)return execute(C::Letter,0,"'");
+        }
+        switch(k){
+        case VK_TAB:return execute(C::Rewrite);
+        case VK_SPACE:return execute(C::Space);
+        case VK_RETURN:return execute(C::Enter);
+        case VK_BACK:return execute(C::Back);
+        case VK_ESCAPE:return execute(C::Escape);
+        case VK_LEFT:return execute(state.hasPreview()?C::Previous:C::Move,-1);
+        case VK_RIGHT:return execute(state.hasPreview()?C::Next:C::Move,1);
+        }
+        if(k>='A'&&k<='Z'){
+            bool upper=bool(GetKeyState(VK_CAPITAL)&1)!=shift;
+            if(!state.latin && !upper)return execute(C::Letter,0,Text(1,char(k-'A'+'a')));
+            return execute(C::Literal,0,Text(1,char(upper?k:k+32)));
+        }
+        Text literal;
+        if(k>='0'&&k<='9'){
+            literal=Text(1,shift?")!@#$%^&*("[k-'0']:char(k));
+            if(!state.latin&&literal=="!")literal="！";
+        }else switch(k){
+        case VK_OEM_COMMA:literal=shift?"<":state.latin?",":"，";break;
+        case VK_OEM_PERIOD:literal=shift?">":state.latin?".":"。";break;
+        case VK_OEM_1:literal=shift?(state.latin?":":"："):(state.latin?";":"；");break;
+        case VK_OEM_2:literal=shift?(state.latin?"?":"？"):"/";break;
+        case VK_OEM_3:literal=shift?"~":"`";break;
+        case VK_OEM_4:literal=shift?"{":"[";break;
+        case VK_OEM_5:literal=shift?"|":"\\";break;
+        case VK_OEM_6:literal=shift?"}":"]";break;
+        case VK_OEM_7:literal=shift?"\"":"'";break;
+        case VK_OEM_PLUS:literal=shift?"+":"=";break;
+        case VK_OEM_MINUS:literal=shift?"_":"-";break;
+        default:return false;
+        }
+        return execute(C::Literal,0,literal);
+    }
+public:
+    Service(){++instances;}
+    ~Service(){--instances;}
+    ULONG STDMETHODCALLTYPE AddRef()override{return InterlockedIncrement(&refs);}
+    ULONG STDMETHODCALLTYPE Release()override{ULONG n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid,void** out)override{
+        if(!out)return E_POINTER;*out=nullptr;
+        if(riid==IID_IUnknown||riid==IID_ITfTextInputProcessor)*out=static_cast<ITfTextInputProcessor*>(this);
+        else if(riid==IID_ITfKeyEventSink)*out=static_cast<ITfKeyEventSink*>(this);
+        else if(riid==IID_ITfThreadMgrEventSink)*out=static_cast<ITfThreadMgrEventSink*>(this);
+        else if(riid==IID_ITfTextEditSink)*out=static_cast<ITfTextEditSink*>(this);
+        else return E_NOINTERFACE;
+        AddRef();return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE Activate(ITfThreadMgr* mgr,TfClientId id)override{
+        if(!mgr||manager||!dict.available())return E_FAIL;
+        manager=mgr;manager->AddRef();client=id;
+        Ref<ITfKeystrokeMgr> keyboard;
+        Ref<ITfSource> src;
+        if(!panel.create(module) || !src.query(mgr) ||
+           FAILED(src->AdviseSink(IID_ITfThreadMgrEventSink,static_cast<ITfThreadMgrEventSink*>(this),&events))||
+           !keyboard.query(mgr)||FAILED(keyboard->AdviseKeyEventSink(client,this,TRUE))){Deactivate();return E_FAIL;}
+        panel.invoke=[this](C c,int arg){if(activeTarget())execute(c,arg);else forget();};
+        panel.poll=[this]{
+            if(!activeTarget()){forget();return;}
+            if(job.poll(state))draw();
+        };
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE Deactivate()override{
+        track(nullptr);forget();panel.close();
+        if(manager){
+            Ref<ITfKeystrokeMgr> k;Ref<ITfSource> src;
+            if(k.query(manager))k->UnadviseKeyEventSink(client);
+            if(events!=TF_INVALID_COOKIE && src.query(manager))src->UnadviseSink(events);
+            events=TF_INVALID_COOKIE;manager->Release();manager=nullptr;
+        }
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnSetFocus(BOOL active)override{if(!active)track(nullptr);return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnSetFocus(ITfDocumentMgr*,ITfDocumentMgr*)override{track(nullptr);return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnInitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnUninitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnPushContext(ITfContext*)override{track(nullptr);return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnPopContext(ITfContext*)override{track(nullptr);return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnEndEdit(ITfContext* c,TfEditCookie,ITfEditRecord* record)override{
+        if(c!=current||writing)return S_OK;
+        BOOL moved=FALSE;
+        if(!record || FAILED(record->GetSelectionStatus(&moved)) || moved)forget();
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnTestKeyDown(ITfContext* c,WPARAM k,LPARAM,BOOL* eat)override{
+        if(!eat)return E_POINTER;
+        track(c);
+        if(k!=VK_SHIFT && k!=VK_LSHIFT && k!=VK_RSHIFT)shiftAlone=false;
+        *eat=accepts(k);return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnKeyDown(ITfContext* c,WPARAM k,LPARAM l,BOOL* eat)override{
+        if(!eat)return E_POINTER;*eat=FALSE;
+        try{*eat=key(c,k,l);}catch(...){forget();}
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnTestKeyUp(ITfContext*,WPARAM k,LPARAM,BOOL* eat)override{
+        if(!eat)return E_POINTER;
+        *eat=(k==VK_SHIFT||k==VK_RSHIFT||k==VK_LSHIFT)&&shiftAlone;return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnKeyUp(ITfContext*,WPARAM k,LPARAM,BOOL* eat)override{
+        if(!eat)return E_POINTER;
+        *eat=FALSE;
+        if((k==VK_SHIFT||k==VK_RSHIFT||k==VK_LSHIFT)&&shiftAlone){
+            shiftAlone=false;*eat=execute(C::Language);
+        }
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnPreservedKey(ITfContext*,REFGUID,BOOL* eat)override{
+        if(eat)*eat=FALSE;return S_OK;
+    }
+};
+
+class Factory final: public IClassFactory {
+    LONG refs=1;
+public:
+    Factory(){++instances;}
+    ~Factory(){--instances;}
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out)override{
+        if(!out)return E_POINTER;*out=nullptr;
+        if(iid!=IID_IUnknown&&iid!=IID_IClassFactory)return E_NOINTERFACE;
+        *out=static_cast<IClassFactory*>(this);AddRef();return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef()override{return InterlockedIncrement(&refs);}
+    ULONG STDMETHODCALLTYPE Release()override{ULONG n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
+    HRESULT STDMETHODCALLTYPE CreateInstance(IUnknown* outer,REFIID iid,void** out)override{
+        if(!out)return E_POINTER;*out=nullptr;
+        if(outer)return CLASS_E_NOAGGREGATION;
+        try{auto* item=new Service();auto hr=item->QueryInterface(iid,out);item->Release();return hr;}
+        catch(...){return E_OUTOFMEMORY;}
+    }
+    HRESULT STDMETHODCALLTYPE LockServer(BOOL lock)override{if(lock)++instances;else --instances;return S_OK;}
+};
+}
+BOOL WINAPI DllMain(HINSTANCE instance,DWORD why,LPVOID){
+    if(why==DLL_PROCESS_ATTACH)module=instance;
+    return TRUE;
+}
+#define SY_EXPORT extern "C" __declspec(dllexport) HRESULT WINAPI
+SY_EXPORT DllGetClassObject(REFCLSID id,REFIID iid,void** out){
+    if(!out)return E_POINTER;
+    *out=nullptr;
+    if(id!=cls)return CLASS_E_CLASSNOTAVAILABLE;
+    auto* factory=new(std::nothrow) Factory();
+    if(!factory)return E_OUTOFMEMORY;
+    auto h=factory->QueryInterface(iid,out);factory->Release();return h;
+}
+SY_EXPORT DllCanUnloadNow(){return instances==0?S_OK:S_FALSE;}
+
+// The installer owns the COM class path. Only the OS profile and category
+// are managed here, using the documented TSF registration APIs.
+static HRESULT registration(bool installing){
+    HRESULT init=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
+    if(FAILED(init)&&init!=RPC_E_CHANGED_MODE)return init;
+    HRESULT hr=E_FAIL;
+    {
+        Ref<ITfInputProcessorProfileMgr> profiles;
+        Ref<ITfCategoryMgr> categories;
+        if(profiles.create(CLSID_TF_InputProcessorProfiles) && categories.create(CLSID_TF_CategoryMgr)){
+            if(installing){
+                auto file=folder(module)+L"SuiYi.exe";
+                hr=profiles->RegisterProfile(cls,lang,profile,desc,ULONG(wcslen(desc)),file.data(),ULONG(file.size()),0,nullptr,0,TRUE,0);
+                if(SUCCEEDED(hr)){
+                    hr=categories->RegisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
+                    if(FAILED(hr))profiles->UnregisterProfile(cls,lang,profile,0);
+                }
+            }else{
+                auto a=categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
+                auto b=profiles->UnregisterProfile(cls,lang,profile,0);
+                hr=FAILED(b)?b:a;
+            }
+        }
+    }
+    if(SUCCEEDED(init))CoUninitialize();
+    return hr;
+}
+SY_EXPORT DllRegisterServer(){return registration(true);}
+SY_EXPORT DllUnregisterServer(){return registration(false);}

@@ -1,0 +1,85 @@
+name: SuiYi platform previews
+on:
+  push:
+    branches: [dev/windows-android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+      - name: Verify dependencies and build x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          uv run --offline --no-project python -I -B Ports/dependencies.py "$env:RUNNER_TEMP/deps"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake -S Ports -B build-win -A x64 -DDEPS="$env:RUNNER_TEMP/deps"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build-win --config Release --parallel 3
+      - name: Exercise candidate engine, translator and TSF service
+        run: ctest --test-dir build-win --output-on-failure -C Release
+      - name: Build installer and verify registration on this disposable runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Resolve-Path 'build-win/Release').Path
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          & $compiler /Qp "/DOutputRoot=$root" "/DDeps=$env:RUNNER_TEMP/deps" Ports/windows/setup.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = Join-Path $root 'SuiYi-Windows-x64-test.exe'
+          Get-FileHash -Algorithm SHA256 $setup
+          $install = Join-Path $env:RUNNER_TEMP 'SuiYiTest'
+          try {
+            $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$install`"")
+            $proc = Start-Process -FilePath $setup -ArgumentList $argsList -PassThru -Wait
+            if ($proc.ExitCode -ne 0) { throw "Installation failed $($proc.ExitCode)" }
+            if (!(Test-Path "$install/SuiYiIME.dll")) { throw 'Missing installed keyboard' }
+            & "$root/ime_test.exe" --profile
+            if ($LASTEXITCODE) { throw "Profile check failed $LASTEXITCODE" }
+          } finally {
+            $uninstaller = Join-Path $install 'unins000.exe'
+            if (Test-Path $uninstaller) {
+              $proc = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+              if ($proc.ExitCode -ne 0) { throw 'Uninstall failed' }
+            }
+          }
+          if (Test-Path "$install/SuiYiIME.dll") { throw 'Keyboard was not removed' }
+          Write-Host 'PASS installer, TSF registration and removal'
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+      - name: Verify dependencies and build test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          uv run --offline --no-project python -I -B Ports/dependencies.py "$RUNNER_TEMP/deps"
+          bash Ports/android/build.command "$RUNNER_TEMP/apk" "$RUNNER_TEMP/deps"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$RUNNER_TEMP/apk/SuiYi-test.apk" | grep -E 'package:|native-code:'
+          sha256sum "$RUNNER_TEMP/apk/SuiYi-test.apk"
+      - name: Run portable input and translation tests
+        shell: bash
+        run: |
+          cmake -S Ports -B build-core -DDEPS="$RUNNER_TEMP/deps" -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build-core --parallel 3
+          ctest --test-dir build-core --output-on-failure
