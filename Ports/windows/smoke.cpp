@@ -43,17 +43,23 @@ int run(bool installed){
         if(FAILED(hr)){std::cerr<<"COM registration "<<std::hex<<hr<<"\n";return 15;}
         installedIme->Release();
         std::cout<<"PASS installed COM class\n";
+        LANGID priorLang=0;
         ITfInputProcessorProfiles* legacy=nullptr;
         if(SUCCEEDED(profiles->QueryInterface(IID_ITfInputProcessorProfiles,reinterpret_cast<void**>(&legacy)))){
             LANGID activeLang=0;BOOL isEnabled=FALSE;
             legacy->GetCurrentLanguage(&activeLang);
             auto check=legacy->IsEnabledLanguageProfile(cls,0x0804,profile,&isEnabled);
             std::cout<<"Current LANGID "<<std::hex<<activeLang<<" profile lookup "<<check<<" enabled "<<isEnabled<<"\n";
+            priorLang=activeLang;
+            if(activeLang!=0x0804){
+                HRESULT switched=legacy->ChangeCurrentLanguage(0x0804);
+                legacy->GetCurrentLanguage(&activeLang);
+                std::cout<<"TEMP test language switch "<<std::hex<<switched<<" now "<<activeLang<<"\n";
+            }
             BSTR description=nullptr;
             auto exists=legacy->GetLanguageProfileDescription(cls,0x0804,profile,&description);
             std::cout<<"Profile description status "<<std::hex<<exists<<"\n";
             if(description)SysFreeString(description);
-            legacy->Release();
         }
         TF_INPUTPROCESSORPROFILE info{};
         hr=profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,&info);
@@ -62,11 +68,19 @@ int run(bool installed){
         // Only TSF may activate a keyboard service. Ask the OS for this
         // registered profile in the disposable runner's test process.
         hr=profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
+        if(FAILED(hr) && legacy){
+            HRESULT legacyActivation=legacy->ActivateLanguageProfile(cls,0x0804,profile);
+            std::cout<<"ActivateLanguageProfile "<<std::hex<<legacyActivation<<"\n";
+        }
         std::cout<<"ActivateProfile result "<<std::hex<<hr<<"\n";
         TF_INPUTPROCESSORPROFILE active{};
         HRESULT read=profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD,&active);
         bool enabled=SUCCEEDED(hr) && read==S_OK && active.clsid==cls && active.guidProfile==profile;
         if(enabled)profiles->DeactivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
+        if(legacy){
+            if(priorLang && priorLang!=0x0804)legacy->ChangeCurrentLanguage(priorLang);
+            legacy->Release();
+        }
         profiles->Release();mgr->Deactivate();mgr->Release();
         if(!registered)return 14;
         if(!enabled){std::cerr<<"Active profile did not match "<<std::hex<<read<<"\n";return 16;}

@@ -52,9 +52,19 @@ jobs:
             if (Test-Path "$tipPath\LanguageProfile") {
               Get-ChildItem "$tipPath\LanguageProfile" | Select-Object -ExpandProperty PSChildName
             }
+            # Chinese keyboards are only selectable for a matching input language.
+            # This job owns an ephemeral runner. Restore its language list on exit.
+            if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires hosted test VM' }
+            $oldLanguages = Get-WinUserLanguageList
+            $testLanguages = Get-WinUserLanguageList
+            if (!($testLanguages.LanguageTag -contains 'zh-Hans-CN')) {
+              $testLanguages.Add('zh-Hans-CN')
+              Set-WinUserLanguageList $testLanguages -Force
+            }
             & "$root/ime_test.exe" --profile
             if ($LASTEXITCODE) { throw "Profile check failed $LASTEXITCODE" }
           } finally {
+            if ($oldLanguages) { Set-WinUserLanguageList $oldLanguages -Force }
             $uninstaller = Join-Path $install 'unins000.exe'
             if (Test-Path $uninstaller) {
               $proc = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
