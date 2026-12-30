@@ -16,8 +16,8 @@ A native Pinyin keyboard for Mac and iPhone. Write in Chinese, compare English r
 
 随译把 Rime 全拼和翻译放进同一块键盘。给客户报交期、处理售后、给海外朋友回消息时，你可以留在当前应用，用中文打草稿，比较几种英文说法，再决定哪一句适合发出去。
 
-> **开发者预览**　Mac 输入法 1.2.2 · Mac 管理应用 1.2.0 · iOS 1.5.2<br>
-> 这里提供源码和本地体验页。实际安装需要 Mac 和 Xcode，尚未提供经过 Apple 公证的安装包或 TestFlight 邀请。上图是操作示意，译文为示例。
+> **[Mac 社区版 1.3.1 下载](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.1)** · macOS 15+ · Apple 芯片与 Intel · 未经 Apple 公证<br>
+> iOS 1.5.2 提供源码，需要自行签名。上图为操作示意，译文为示例。
 
 ## 从拼音到英文
 
@@ -47,17 +47,32 @@ A native Pinyin keyboard for Mac and iPhone. Write in Chinese, compare English r
 
 ## Mac 快速开始
 
-需要 macOS 15 或更新版本、完整的 Xcode 和网络。下载本仓库的 ZIP 并解压，或克隆仓库。打开终端，进入含有 `BuildMac.command` 的目录。
+[**下载 Mac 安装包 · 96.5 MiB**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.1/SuiYi-Community-Mac-1.3.1-universal.dmg) · [查看版本与校验文件](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.1)
+
+适用于 macOS 15 及以上，支持 Apple 芯片和 Intel。双击打开 DMG，把「随译社区版」拖到「应用程序」。推出磁盘映像，从「应用程序」打开随译。无需安装 Xcode。
+
+1. **首次打开**　这是未经 Apple 公证的社区版。若系统提示无法验证开发者，请先核对来源和文件。确认信任后，可在「系统设置 → 隐私与安全性」为这款应用选择「仍要打开」。若系统提示损坏或有恶意软件，请停止。请勿关闭系统安全保护。
+2. **启用键盘**　点「安装并启用」，在 macOS 单独询问是否允许添加输入法时核对完整名称「随译社区版」。键盘能访问你通过它输入的内容。已有输入法可以保留。
+3. **试打**　在空白文本框输入 `nihao`，按一次空格选出「你好」。轻按 Shift 切换中英文，按 ⇧ 空格进出翻译。默认用 Apple 本机翻译，首次使用可能需要下载语言包。联网模型需自己配置。
+4. **找不到输入源**　到「系统设置 → 键盘 → 输入法 → 编辑」点加号，在简体中文中查找。没有列出「随译社区版」时，保留已安装的程序，保存工作并在下次登录 Mac 后点「继续启用」。
+
+### 管理安装、更新与卸载
+
+- 只有完整名称匹配时才继续添加。部分 Mac 第一次需要重新登录，[Apple 开发者技术支持也记录了这个问题](https://developer.apple.com/forums/thread/775526)。随译不会替你注销或清理系统缓存。
+- 管理应用会检查正式版更新，可关闭自动检查。确认下载后验证安装包，更新时保留输入习惯。后续版本仍可能要求再次确认。
+- 点「管理输入法 → 卸载」。若系统仍保留键盘，按提示到键盘设置中只选「随译社区版」，点减号移除，再回到程序确认卸载。默认保留词库和设置。
+
+<details>
+<summary>开发者从源码构建</summary>
+
+安装完整 Xcode，进入包含 `BuildMac.command` 的项目目录执行
 
 ```sh
 zsh BuildMac.command
 ```
 
-1. 首次构建会从 Rime 官方 GitHub 下载固定版本的 macOS 库并核对哈希。之后可离线复用。脚本不会自动注册输入法。
-2. 打开生成的 `dist/SuiYi-Community-Mac.dmg`，把「随译社区版」拖到「应用程序」并从那里打开。先在试打窗口输入 `nihao`，空格应该得到「你好」。
-3. 点击「添加输入法」，按提示启用「随译社区版」。打开备忘录，选中该输入源，按 ⇧ 空格试译一句。首次使用 Apple 本机翻译时请先准备语言包。
-
-本机构建使用开发用签名。系统拦截时请停下检查来源和签名，保留系统安全保护。[安装、切换与移除说明](CommunityGuide.html)
+首次构建从 Rime 官方 GitHub 下载固定版本并校验，后续可离线复用。脚本生成 `dist/SuiYi-Community-Mac.dmg`，不注册系统输入法。[使用说明](CommunityGuide.html)
+</details>
 
 ## iPhone 快速开始
 

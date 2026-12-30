@@ -108,6 +108,7 @@ struct MacPractice: View {
     @State private var settings = false
     @AppStorage("guideWasSeen") private var seenGuide=false
     @State private var guide=false
+    @State private var center=MacInstallCenter()
     @State private var copied = false
     @State private var configured = false
     @State private var selectedWhenOpened: Engine = .apple
@@ -121,8 +122,9 @@ struct MacPractice: View {
                 Image(nsImage:NSApplication.shared.applicationIconImage)
                     .resizable().frame(width:44,height:44).accessibilityHidden(true)
                 Text("随译").font(.system(size: 23, weight: .bold))
-                Button("添加输入法"){ guide=true }.buttonStyle(.bordered)
-                Text("社区内测").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.mutedInk)
+                Button {guide=true} label:{ Label("管理输入法",systemImage:"keyboard") }.buttonStyle(.bordered)
+                if center.release != nil {Text("有新版").foregroundStyle(Color.jade)}
+                Text("社区版").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.mutedInk)
                 Spacer()
                 #if SUIYI_RIME
                 Text(model.usesRime ? "Rime " + (RimeInput.version ?? "") : "基础拼音 · 离线数据不可用")
@@ -194,7 +196,7 @@ struct MacPractice: View {
             if !settings { buffer.beginShiftHandling(for: model) }
             guard !configured else { return }
             configured = true
-            if !seenGuide {guide=true}
+            if !seenGuide || !CommunityInput.installed {guide=true} else {Task {await center.check(automatic:true)}}
             #if SUIYI_RIME
             model.typingPreferences = .shared
             KeyboardLook.current.reload()
@@ -218,7 +220,17 @@ struct MacPractice: View {
             keyboardFocus = true
             NSApp.activate(ignoringOtherApps: true)
         }
-        .sheet(isPresented:$guide,onDismiss:{seenGuide=true;keyboardFocus=true}) {CommunityGuide()}
+        .onChange(of:center.quitAfterDismissal) {
+            if center.quitAfterDismissal {guide=false}
+        }
+        .sheet(isPresented:$guide,onDismiss:{
+            if center.quitAfterDismissal {
+                DispatchQueue.main.async {NSApplication.shared.terminate(nil)}
+            } else {
+                seenGuide=true
+                keyboardFocus=true
+            }
+        }) {CommunityGuide(center:center)}
         .sheet(isPresented: $settings, onDismiss: {
             MacTyping.shared.reload()
             translationShortcut = MacTyping.shared.shortcut

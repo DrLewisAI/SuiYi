@@ -26,6 +26,7 @@
 		13BAB27F1CF360FB025F01A2 /* PhoneCandidateRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4336E01D94683E9F7BAD004A /* PhoneCandidateRanker.swift */; };
 		13D4E9674A0061870B769B6C /* PhoneFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71118A1F9C49533242BA257 /* PhoneFlow.swift */; };
 		157650E487189F017976B5F0 /* Pinyin.bin in Resources */ = {isa = PBXBuildFile; fileRef = 3CA3F421093503B05766DE54 /* Pinyin.bin */; };
+		15AF91BF47E600C5A5D63EAE /* UpdatePublicKey.txt in Resources */ = {isa = PBXBuildFile; fileRef = DC4BFC3150D9968FBF87829D /* UpdatePublicKey.txt */; };
 		174F562E78ECC51C55F2E228 /* MacDraftEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5F5642BCF98049CB5B770C /* MacDraftEditor.swift */; };
 		1781803C8E3C2819ADBABDD6 /* PatternStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E804B73B563C4D33069E788 /* PatternStore.swift */; };
 		194416940DA53ADD55E636B9 /* SogouLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35215693E3A580FCFF0954FF /* SogouLexicon.swift */; };
@@ -84,6 +85,7 @@
 		4E9A80CEAB89F2AECC07FFF9 /* HeliumEnglish.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D09D31B048863D33579EB4 /* HeliumEnglish.swift */; };
 		506A103C40E174F66A792A83 /* LocalEnglishEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD8901B1B40FB29FE49AA302 /* LocalEnglishEditor.swift */; };
 		50A1BBC4635478335F6512D6 /* KeyboardLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89864CEA3BF63FBC86A454F3 /* KeyboardLook.swift */; };
+		50F61D0F7E7E431D5613484D /* CommunityUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A117B9FFB94046182679A9 /* CommunityUpdates.swift */; };
 		511B0D38D8CB24977996354F /* PhoneDictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A05A2275D11AF810A2A4DE /* PhoneDictionary.swift */; };
 		517EE2992622FCD590E31AD8 /* PhoneCandidateRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4336E01D94683E9F7BAD004A /* PhoneCandidateRanker.swift */; };
 		519A71F4E1DB504B83C64151 /* EverydayReplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F782D6D7929DC3A2301BFAA /* EverydayReplayTests.swift */; };
@@ -146,6 +148,7 @@
 		77D7BE3C52C856B9EF9DD355 /* HeliumEnglish.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D09D31B048863D33579EB4 /* HeliumEnglish.swift */; };
 		77DECE8CA0CD772A2B25E850 /* PhoneTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2584A8DF0C91C112C38B46F /* PhoneTuning.swift */; };
 		78673F5BFB39A9F956C9D5B5 /* SogouLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35215693E3A580FCFF0954FF /* SogouLexicon.swift */; };
+		796171A922D4FF8CB00C5197 /* Installation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B898B710A8547687CEA1CD /* Installation.swift */; };
 		7A554B103BAADDE1EF3C2B2E /* PhoneKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8877433372984A5216503327 /* PhoneKey.swift */; };
 		7ABAEC435476E6087BF6DAE9 /* MacCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAEF33ABD1BC587F053CF61 /* MacCredentials.swift */; };
 		7E12C9285847D71E5A200D9F /* StarterProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2057FD56268D3485980AE401 /* StarterProfile.swift */; };
@@ -317,6 +320,7 @@
 
 /* Begin PBXFileReference section */
 		01F736AFAB38F89EEC185D2C /* PhoneSegments.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PhoneSegments.h; sourceTree = "<group>"; };
+		07B898B710A8547687CEA1CD /* Installation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Installation.swift; sourceTree = "<group>"; };
 		0849DB421EDC1BD6E6ADDB8E /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		098231344A7A348AF4F75685 /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		0E1502FDF0AE905EE6A9CA09 /* Pinyin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pinyin.swift; sourceTree = "<group>"; };
@@ -411,12 +415,14 @@
 		CF01486DDA08576D64D737A3 /* SuiYiMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuiYiMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D706C119FA99005E4CBEF6FA /* ExpressionBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpressionBook.swift; sourceTree = "<group>"; };
 		D82C1F40046335881A54E527 /* PhoneField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneField.swift; sourceTree = "<group>"; };
+		DC4BFC3150D9968FBF87829D /* UpdatePublicKey.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = UpdatePublicKey.txt; sourceTree = "<group>"; };
 		DD8901B1B40FB29FE49AA302 /* LocalEnglishEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalEnglishEditor.swift; sourceTree = "<group>"; };
 		E2584A8DF0C91C112C38B46F /* PhoneTuning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTuning.swift; sourceTree = "<group>"; };
 		E3B76C852A6EE3EA81979432 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		E7A05A2275D11AF810A2A4DE /* PhoneDictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneDictionary.swift; sourceTree = "<group>"; };
 		E8B6F15144C7007CE7CADE8D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		EFBC484ED940713F088214DB /* UsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageTests.swift; sourceTree = "<group>"; };
+		F1A117B9FFB94046182679A9 /* CommunityUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityUpdates.swift; sourceTree = "<group>"; };
 		F9CB5CF3D481EDD38CAFBBBC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FAC76F6BBE16CA68299ACE8B /* librime-octagram.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "librime-octagram.dylib"; path = "Vendor/Librime/lib/librime-octagram.dylib"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -498,10 +504,13 @@
 		7AFC495AC9802D106589A49D /* Mac */ = {
 			isa = PBXGroup;
 			children = (
+				F1A117B9FFB94046182679A9 /* CommunityUpdates.swift */,
 				72363DC6508D77DD3CDDD47E /* Info.plist */,
+				07B898B710A8547687CEA1CD /* Installation.swift */,
 				2C7C0570D8011D6A5233542C /* MacSettings.swift */,
 				C4C921DA98D63B569E69494B /* SuiYi.icns */,
 				BE5912982EA9C6070CC1EAD5 /* SuiYiMacApp.swift */,
+				DC4BFC3150D9968FBF87829D /* UpdatePublicKey.txt */,
 				2E6873EE704E12BF8C52D4DF /* Welcome.swift */,
 			);
 			path = Mac;
@@ -813,6 +822,7 @@
 				B7BF708E679BC64E8E6ABE58 /* PhoneSegments.bin in Resources */,
 				6280D97C2ED586CBE71E2809 /* Pinyin.bin in Resources */,
 				C2454DC84C082C6A0CB3F8A7 /* SuiYi.icns in Resources */,
+				15AF91BF47E600C5A5D63EAE /* UpdatePublicKey.txt in Resources */,
 				26B0ACB622E8B70FA33506E4 /* licenses in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -997,12 +1007,14 @@
 				E2B2CF06B10BB03C3041B478 /* AdaptiveTouch.swift in Sources */,
 				54201C5A82F47405F8390E5B /* Cloud.swift in Sources */,
 				2FC8982139389BE98ECBF5A4 /* Colors.swift in Sources */,
+				50F61D0F7E7E431D5613484D /* CommunityUpdates.swift in Sources */,
 				8F75207BCB9F52568C662D51 /* Composer.swift in Sources */,
 				76E43E7F09D0BBED788C3FEA /* EnglishDetails.swift in Sources */,
 				0B2BBBB7579D711629B0A2D2 /* ExpressionBook.swift in Sources */,
 				DD305F4D68D64491C4ECA188 /* ExpressionSession.swift in Sources */,
 				1DCFEA3DE937E396FD4BD547 /* HeliumEnglish.swift in Sources */,
 				ABC3AAEFF217410441A6DDEB /* HeliumMeter.swift in Sources */,
+				796171A922D4FF8CB00C5197 /* Installation.swift in Sources */,
 				2DDE12D1828DF78D462BF4B3 /* KeyRows.swift in Sources */,
 				05AEFD0C44A28D1CE170FC0C /* KeyboardLook.swift in Sources */,
 				5E138A4EB1C66FC467595FE3 /* KeyboardView.swift in Sources */,
@@ -1175,7 +1187,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = NO;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 41;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1187,7 +1199,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Vendor/Librime/lib\"";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = org.suiyi.inputmethod.SuiYiCommunity;
 				PRODUCT_MODULE_NAME = SuiYiInput;
 				PRODUCT_NAME = SuiYiCommunityInput;
@@ -1205,7 +1217,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 41;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1217,7 +1229,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Vendor/Librime/lib\"";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SUIYI_ID).mac";
 				PRODUCT_MODULE_NAME = SuiYiMac;
 				PRODUCT_NAME = "随译社区版";
@@ -1297,7 +1309,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 41;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1309,7 +1321,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Vendor/Librime/lib\"";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SUIYI_ID).mac";
 				PRODUCT_MODULE_NAME = SuiYiMac;
 				PRODUCT_NAME = "随译社区版";
@@ -1448,7 +1460,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = NO;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 41;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1460,7 +1472,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(SRCROOT)/Vendor/Librime/lib\"";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = org.suiyi.inputmethod.SuiYiCommunity;
 				PRODUCT_MODULE_NAME = SuiYiInput;
 				PRODUCT_NAME = SuiYiCommunityInput;
