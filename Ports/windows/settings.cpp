@@ -147,11 +147,21 @@ LRESULT CALLBACK ui(HWND window,UINT msg,WPARAM w,LPARAM l){
         add(L"button",L"保存并使用",24,288,210,41,5,BS_DEFPUSHBUTTON|WS_TABSTOP);
         add(L"button",L"移除所选密钥",252,288,207,41,6,WS_TABSTOP);
         add(L"static",L"密钥保存在当前用户的 Windows 凭据管理器中。仅在确认翻译或改写时提交本句，改写会附上先前译文，可能产生费用。",24,351,445,68,0);
+        add(L"button",L"为当前用户启用随译",24,415,213,38,7,WS_TABSTOP);
+        add(L"button",L"从当前用户移除键盘",250,415,210,38,8,WS_TABSTOP);
         showState();return 0;
     }
     if(msg==WM_COMMAND){
         if(LOWORD(w)==2 && HIWORD(w)==CBN_SELCHANGE)showState();
         if(LOWORD(w)==5)save();
+        if(LOWORD(w)==7 || LOWORD(w)==8){
+            bool enable=LOWORD(w)==7;
+            auto tip=enable?L"只为当前用户添加随译键盘。输入法可接收通过它键入的内容，确认启用？":L"从当前用户的输入列表移除随译，保留服务密钥和设置？";
+            if(MessageBoxW(window,tip,L"随译",MB_YESNO|MB_ICONQUESTION)==IDYES){
+                bool applied=setProfile(enable);
+                SetWindowTextW(statusText,applied?L"请求已提交，请用 Win + 空格核对。":L"系统未确认，请检查简体中文键盘设置。");
+            }
+        }
         if(LOWORD(w)==6 && MessageBoxW(window,L"从此用户的凭据管理器删除所选密钥？",L"随译",MB_YESNO|MB_ICONQUESTION)==IDYES){
             if(CredDeleteW(selected()?google:deep,CRED_TYPE_GENERIC,0) || GetLastError()==ERROR_NOT_FOUND)showState();
             else SetWindowTextW(statusText,L"无法移除此凭据。");
@@ -170,7 +180,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR params,int){
     if(!RegisterClassW(&wc))return 2;
     DWORD style=WS_CAPTION|WS_MINIMIZEBOX|WS_SYSMENU;
     UINT dpi=GetDpiForSystem();
-    RECT size={0,0,MulDiv(487,dpi,96),MulDiv(440,dpi,96)};
+    RECT size={0,0,MulDiv(487,dpi,96),MulDiv(480,dpi,96)};
     AdjustWindowRectExForDpi(&size,style,FALSE,0,dpi);
     auto main=CreateWindowW(wc.lpszClassName,L"随译设置",style,CW_USEDEFAULT,CW_USEDEFAULT,size.right-size.left,size.bottom-size.top,nullptr,nullptr,instance,nullptr);
     if(!main)return 2;

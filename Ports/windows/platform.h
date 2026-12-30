@@ -61,3 +61,17 @@ inline bool readText(HANDLE h,sy::Text& text,DWORD maximum=8192){
     text.resize(size);return transfer(h,text.data(),size,false);
 }
 }
+
+namespace win {
+// Only change this input profile. Do not set a default or reorder other keyboards.
+inline bool setProfile(bool enabled) {
+    constexpr auto profile=L"0x0804:{B7DFBC79-F966-4558-B059-9BC60DA9418C}{166872B6-0FEC-46A7-A8B7-A58616CB7A72}";
+    HMODULE api=LoadLibraryExW(L"input.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if(!api)return false;
+    auto toggle=reinterpret_cast<BOOL(WINAPI*)(LPCWSTR,DWORD)>(GetProcAddress(api,"InstallLayoutOrTip"));
+    constexpr DWORD uninstall=0x00000001;
+    bool ok=toggle && toggle(profile,enabled?0:uninstall);
+    FreeLibrary(api);
+    return ok;
+}
+}

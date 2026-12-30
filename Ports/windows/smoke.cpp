@@ -29,6 +29,7 @@ int run(bool installed){
     FreeLibrary(dll);
     std::cout<<"PASS DLL factory, COM interfaces and null context guard\n";
     if(installed){
+        std::cout<<"InstallLayoutOrTip request "<<setProfile(true)<<"\n";
         ITfThreadMgr* mgr=nullptr;
         hr=CoCreateInstance(CLSID_TF_ThreadMgr,nullptr,CLSCTX_INPROC_SERVER,IID_ITfThreadMgr,reinterpret_cast<void**>(&mgr));
         if(FAILED(hr)||!mgr)return 9;
@@ -48,6 +49,8 @@ int run(bool installed){
         if(SUCCEEDED(profiles->QueryInterface(IID_ITfInputProcessorProfiles,reinterpret_cast<void**>(&legacy)))){
             LANGID activeLang=0;BOOL isEnabled=FALSE;
             legacy->GetCurrentLanguage(&activeLang);
+            auto enableResult=legacy->EnableLanguageProfile(cls,0x0804,profile,TRUE);
+            std::cout<<"EnableLanguageProfile "<<std::hex<<enableResult<<"\n";
             auto check=legacy->IsEnabledLanguageProfile(cls,0x0804,profile,&isEnabled);
             std::cout<<"Current LANGID "<<std::hex<<activeLang<<" profile lookup "<<check<<" enabled "<<isEnabled<<"\n";
             priorLang=activeLang;

@@ -419,6 +419,7 @@ static HRESULT registration(bool installing){
                     if(FAILED(hr))profiles->UnregisterProfile(cls,lang,profile,0);
                 }
             }else{
+                setProfile(false);
                 auto a=categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                 auto b=profiles->UnregisterProfile(cls,lang,profile,0);
                 hr=FAILED(b)?b:a;

@@ -15,7 +15,7 @@ for abi in arm64-v8a x86_64;do
     mkdir -p "$1/lib/$abi"
     "$compiler" -std=c++17 -Os -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -shared -static-libstdc++ \
         -fdata-sections -ffunction-sections -Wl,--gc-sections -Wl,--no-undefined -Wl,-z,max-page-size=16384 \
-        -Wl,-soname,libsuiyi.so -Wl,-s "-ffile-prefix-map=$PWD=." "-ffile-prefix-map=$ndk=ndk" \
+        -Wl,-soname,libsuiyi.so -Wl,-s "-ffile-prefix-map=$PWD=." "-ffile-prefix-map=$ndk=ndk" "-ffile-prefix-map=$(cd "$2" && pwd)=deps" \
         -IRimeKit -IPorts/core -I"$2" Ports/android/bridge.cpp Ports/core/core.cpp Ports/core/cloud.cpp RimeKit/PhoneSegments.cpp \
         -o "$1/lib/$abi/libsuiyi.so"
 done
