@@ -16,7 +16,7 @@ A native Pinyin keyboard for Mac and iPhone. Write in Chinese, compare English r
 
 随译把 Rime 全拼和翻译放进同一块键盘。给客户报交期、处理售后、给海外朋友回消息时，你可以留在当前应用，用中文打草稿，比较几种英文说法，再决定哪一句适合发出去。
 
-> **[Mac 社区版 1.3.1 下载](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.1)** · macOS 15+ · Apple 芯片与 Intel · 未经 Apple 公证<br>
+> **[Mac 社区版 1.3.2 下载](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.2)** · macOS 15+ · Apple 芯片与 Intel · 未经 Apple 公证<br>
 > iOS 1.5.2 提供源码，需要自行签名。上图为操作示意，译文为示例。
 
 ## 从拼音到英文
@@ -47,7 +47,9 @@ A native Pinyin keyboard for Mac and iPhone. Write in Chinese, compare English r
 
 ## Mac 快速开始
 
-[**下载 Mac 安装包 · 96.5 MiB**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.1/SuiYi-Community-Mac-1.3.1-universal.dmg) · [查看版本与校验文件](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.1)
+**已装 1.3.1？** 打开「随译社区版 → 管理输入法 → 检查更新」，确认下载并更新即可。新版翻译窗在输入拼音时显示候选，选好字后在同一位置显示翻译提示。短句占一行，长译文点右侧箭头展开。
+
+[**下载 Mac 安装包 · 96.5 MiB**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) · [查看版本与校验文件](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.2)
 
 适用于 macOS 15 及以上，支持 Apple 芯片和 Intel。双击打开 DMG，把「随译社区版」拖到「应用程序」。推出磁盘映像，从「应用程序」打开随译。无需安装 Xcode。
 

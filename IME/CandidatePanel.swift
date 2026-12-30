@@ -1,6 +1,19 @@
 import AppKit
 import SwiftUI
 
+/// One short draft, one preview or candidate strip, one action row.
+/// Only real content should need another line.
+private enum PanelMetrics {
+    static let width: CGFloat = 428
+    static let manualWidth: CGFloat = 478
+    static let defaultHeight: CGFloat = 132
+    static let liveHeight: CGFloat = 155
+    static let draftHeight: CGFloat = 26
+    static let stripHeight: CGFloat = 36
+    static let actionHeight: CGFloat = 26
+    static let normalClearance: CGFloat = 252
+}
+
 @MainActor
 private final class PanelHost: NSHostingView<IMEView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -9,13 +22,15 @@ private final class PanelHost: NSHostingView<IMEView> {
 @MainActor
 final class CandidatePanel: NSPanel {
     private var location = NSRect.zero
-    private var height: CGFloat = 132
-    private let width: CGFloat = 478
+    private var pendingSize: CGSize?
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
     init(session: InputSession) {
-        super.init(contentRect: .init(x: 0, y: 0, width: 478, height: 132),
+        let initial = session.liveMode
+            ? NSSize(width: PanelMetrics.width, height: PanelMetrics.liveHeight)
+            : NSSize(width: PanelMetrics.manualWidth, height: PanelMetrics.defaultHeight)
+        super.init(contentRect: .init(origin: .zero, size: initial),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isFloatingPanel = true
         level = .popUpMenu
@@ -26,12 +41,16 @@ final class CandidatePanel: NSPanel {
         hasShadow = true
         backgroundColor = .clear
         animationBehavior = .none
-        let host = PanelHost(rootView: IMEView(session: session) { [weak self] height in
-            // Don't resize AppKit's window from inside SwiftUI's layout pass.
+        let host = PanelHost(rootView: IMEView(session: session) { [weak self] size in
+            // Coalesce measurements from the same layout pass before moving AppKit.
+            guard let self, size.height.isFinite, size.height > 20, size.width > 20 else { return }
+            let queued = self.pendingSize != nil
+            self.pendingSize = CGSize(width: ceil(size.width), height: ceil(size.height))
+            if queued { return }
             DispatchQueue.main.async { [weak self] in
-                guard let self, height > 20, abs(height - self.height) > 0.5 else { return }
-                self.height = ceil(height)
-                self.reposition()
+                guard let self, let latest = self.pendingSize else { return }
+                self.pendingSize = nil
+                self.reposition(size: latest)
             }
         })
         host.sizingOptions = []
@@ -40,11 +59,11 @@ final class CandidatePanel: NSPanel {
 
     func present(near caret: NSRect) {
         location = caret
-        reposition()
+        reposition(size: frame.size)
         if !isVisible { orderFrontRegardless() }
     }
 
-    private func reposition() {
+    private func reposition(size: CGSize) {
         var origin = location
         if origin == .zero || !origin.minX.isFinite || !origin.minY.isFinite ||
             !NSScreen.screens.contains(where: { $0.frame.contains(origin.origin) }) {
@@ -52,17 +71,25 @@ final class CandidatePanel: NSPanel {
         }
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(origin.origin) }) ?? NSScreen.main else { return }
         let range = screen.visibleFrame.insetBy(dx: 5, dy: 6)
+        let width = size.width, height = size.height
         let x = max(range.minX, min(origin.minX - 9, range.maxX - width))
-        let bottom = origin.minY - 6 - height
-        let y = bottom >= range.minY ? bottom : min(range.maxY - height, origin.maxY + 5)
-        setFrame(.init(x: round(x), y: round(y), width: width, height: height), display: true)
+        // Pick the side using space for a normal multi-line draft. Switching
+        // between pinyin and a short preview must not flip across the caret.
+        let below = origin.minY - 6 - range.minY
+        let above = range.maxY - origin.maxY - 5
+        let useBelow = below >= max(height, PanelMetrics.normalClearance) || below >= above
+        let y = useBelow ? origin.minY - 6 - height : origin.maxY + 5
+        let next = NSRect(x: round(x), y: round(max(range.minY, min(y, range.maxY-height))),
+                          width: width, height: height)
+        guard frame != next else { return }
+        setFrame(next, display: true)
         invalidateShadow()
     }
 }
 
 private struct IMEView: View {
     let session: InputSession
-    let resize: (CGFloat) -> Void
+    let resize: (CGSize) -> Void
     var m: Composer { session.model }
     @State private var readingFullText = false
     @State private var showEmoji=false
@@ -143,7 +170,10 @@ private struct IMEView: View {
                         .background(mode == .translate ? Color.jade : .clear, in: .rect(cornerRadius: 6))
                 }
             }
-            Text(session.toggleHint + " 进出").font(.system(size:11)).foregroundStyle(Color.mutedInk)
+            ViewThatFits(in:.horizontal) {
+                Text(session.toggleHint + " 进出").fixedSize()
+                Text(session.toggleHint).fixedSize()
+            }.font(.system(size:11)).foregroundStyle(Color.mutedInk).help("进入或退出翻译")
             Spacer(minLength:4)
             if m.roman.isEmpty {
                 Button {showEmoji.toggle()}label:{
@@ -157,7 +187,7 @@ private struct IMEView: View {
                 Image(systemName: "xmark.circle.fill").font(.system(size: 15))
                     .foregroundStyle(Color.mutedInk).frame(width: 22, height: 22)
             }.accessibilityLabel("退出翻译")
-        }
+        }.frame(height: 26)
         modelOptions
         if showEmoji && m.roman.isEmpty {
             ScrollView(.horizontal) {
@@ -171,13 +201,16 @@ private struct IMEView: View {
         Divider()
         HStack(alignment: .top, spacing: 8) {
             Text("原文").font(.system(size: 12, weight: .medium)).foregroundStyle(Color.mutedInk).padding(.top,4)
-            if m.draft.isEmpty && m.roman.isEmpty {
-                Text(session.latin ? "直接写英文，按 Shift 切回拼音" : "输入中文，点原文可改字")
-                    .font(.system(size: 14)).foregroundStyle(Color.mutedInk)
-            } else {
-                MacDraftEditor(model:m,didEdit:{ session.show() })
-                    .frame(maxWidth:.infinity,alignment:.leading)
+            Group {
+                if m.draft.isEmpty && m.roman.isEmpty {
+                    Text(session.latin ? "直接写英文，按 Shift 切回拼音" : "输入中文，点原文可改字")
+                        .font(.system(size: 14)).foregroundStyle(Color.mutedInk)
+                } else {
+                    MacDraftEditor(model:m,lines:3,didEdit:{ session.show() })
+                        .frame(maxWidth:.infinity,alignment:.leading)
+                }
             }
+            .frame(maxWidth: .infinity, minHeight: PanelMetrics.draftHeight, alignment: .leading)
         }
         if !m.roman.isEmpty {
             HStack(spacing: 2) {
@@ -195,8 +228,24 @@ private struct IMEView: View {
                     .disabled(session.page == 0)
                 Button { session.move(1) } label: { Image(systemName: "chevron.right") }
                     .disabled(!session.hasMore)
-            }
+            }.frame(maxWidth:.infinity, minHeight:PanelMetrics.stripHeight,
+                    maxHeight:PanelMetrics.stripHeight, alignment:.leading)
         }
+        // Spelling replaces the idle hint, never a real local or cloud result.
+        if m.roman.isEmpty || live.ready || live.localPreview != nil || live.phase == .translating {
+            translationStrip(live)
+        }
+        liveActions(live)
+    }
+
+    private func canExpand(_ text:String) -> Bool {
+        if readingFullText || text.count > 72 || text.contains("\n") {return true}
+        // Wide characters can fill three lines well before the English cutoff.
+        let font=NSFont.systemFont(ofSize:16,weight:.medium)
+        return (text as NSString).size(withAttributes:[.font:font]).width > (PanelMetrics.width-96)*2.6
+    }
+
+    private func translationStrip(_ live:LiveEnglish) -> some View {
         HStack(alignment:.top,spacing:0) {
             if readingFullText && live.ready {
                 ScrollView {
@@ -208,7 +257,7 @@ private struct IMEView: View {
             } else {
                 compactTranslation(live)
             }
-            if live.ready && (live.text.count>112 || live.text.contains("\n") || readingFullText) {
+            if live.ready && canExpand(live.text) {
                 Button {readingFullText.toggle()} label:{
                     Image(systemName:readingFullText ? "arrow.down.right.and.arrow.up.left":"arrow.up.left.and.arrow.down.right")
                         .font(.system(size:13,weight:.medium))
@@ -216,7 +265,10 @@ private struct IMEView: View {
                 }.help(readingFullText ? "收起译文":"展开完整译文")
                     .accessibilityIdentifier("mac-expand-translation")
             }
-        }.onChange(of:m.draft) {readingFullText=false}
+        }
+    }
+
+    @ViewBuilder private func liveActions(_ live:LiveEnglish) -> some View {
         if live.ready {
             if session.copyFailed {
                 Text("无法写入剪贴板，请重试复制。").font(.system(size: 12))
@@ -320,29 +372,39 @@ private struct IMEView: View {
                 Button(session.usingSubscription ? "订阅翻译 ↩" : "翻译 ↩"){session.request()}.disabled(!m.canRequest)
                     .fontWeight(.semibold).foregroundStyle(Color.jade)
             } else {
-                Text(session.queuedCommit != nil && live.busy ? "译好后自动填入" : "空格选词 · 长按填入").foregroundStyle(Color.mutedInk)
+                Text(session.queuedCommit != nil && live.busy ? "译好后自动填入" :
+                     (!m.roman.isEmpty && !session.autoTranslate ? "空格选词" : "空格选词 · 长按填入"))
+                    .foregroundStyle(Color.mutedInk)
             }
         }.font(.system(size: 12))
+            .frame(minHeight: PanelMetrics.actionHeight, alignment: .center)
     }
 
-    private func compactTranslation(_ live:LiveEnglish) -> some View {
-        Button {
-            if m.roman.isEmpty { _ = session.finishEnglish() }
-            else if let option=session.candidates.dropFirst(session.highlight).first { session.pick(option) }
-        } label: {
-            HStack(alignment:.center,spacing:9) {
-                Text("EN").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.jade)
-                Text(live.previewLabel ?? (live.ready ? live.text : (live.busy ? "正在翻译…" :
-                       (session.usingSubscription ? "选好中文后按空格，提交本句翻译" : "译文会显示在这里"))))
-                    .font(.system(size: 16, weight: .medium))
-                    .lineLimit(5).frame(maxWidth: .infinity, alignment: .leading)
-                    .multilineTextAlignment(.leading)
-                    .foregroundStyle(live.ready ? Color.ink : .mutedInk)
-                if live.busy || live.rephrasing { ProgressView().controlSize(.small) }
-                else if live.ready && m.roman.isEmpty { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.jade) }
-            }.padding(.horizontal, 10).padding(.vertical, 10).frame(minHeight: 44)
-                .background(Color.mist, in: .rect(cornerRadius: 9)).contentShape(Rectangle())
-        }.disabled(!live.ready || live.rephrasing).accessibilityLabel("确认英文 \(live.text)")
+    @ViewBuilder private func compactTranslation(_ live:LiveEnglish) -> some View {
+        let hint = session.autoTranslate ? "译文会显示在这里" :
+            (session.latin ? "按回车翻译" : "选好中文后按空格翻译")
+        let content = HStack(alignment:.center,spacing:8) {
+            Text("EN").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.jade)
+            Text(live.previewLabel ?? (live.ready ? live.text : (live.busy ? "正在翻译…" : hint)))
+                .font(.system(size: live.ready ? 16 : 13, weight: live.ready ? .medium : .regular))
+                .lineLimit(3).fixedSize(horizontal:false,vertical:true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(live.ready ? Color.ink : .mutedInk)
+            if live.busy || live.rephrasing { ProgressView().controlSize(.small) }
+            else if live.ready && m.roman.isEmpty { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.jade) }
+        }.padding(.horizontal, 10).padding(.vertical, 7)
+            .frame(minHeight: PanelMetrics.stripHeight)
+            .background(Color.mist, in: .rect(cornerRadius: 8)).contentShape(Rectangle())
+        if live.ready {
+            Button {
+                if m.roman.isEmpty { _ = session.finishEnglish() }
+                else if let option=session.candidates.dropFirst(session.highlight).first { session.pick(option) }
+            } label: { content }
+            .disabled(live.rephrasing).accessibilityLabel("确认英文 \(live.text)")
+        } else {
+            content
+        }
     }
 
     private var languageButton: some View {
@@ -355,17 +417,21 @@ private struct IMEView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: session.liveMode ? 6 : 8) {
             if session.liveMode {
                 liveEditor
             } else {
                 manualEditor
             }
-        }.padding(12).frame(width: 478).fixedSize(horizontal: false, vertical: true)
+        }.padding(.horizontal, session.liveMode ? 10 : 12)
+            .padding(.vertical, session.liveMode ? 8 : 12)
+            .frame(width: session.liveMode ? PanelMetrics.width : PanelMetrics.manualWidth)
+            .fixedSize(horizontal: false, vertical: true)
             .background(Color.panel, in: .rect(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.ink.opacity(0.16)))
             .buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(Color.ink)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { resize($0) }
+            .onChange(of:m.draft) {readingFullText=false}
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { resize($0) }
     }
 
     @ViewBuilder private var manualEditor: some View {

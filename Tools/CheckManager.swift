@@ -70,7 +70,7 @@ import Foundation
             if proof {assets.append(["name":file+".sig","state":"uploaded","size":signature.count])}
             return ["draft":draft,"prerelease":pre,"tag_name":tag,"assets":assets]
         }
-        func list(_ arr:[[String:Any]],installed:String="1.2.2")throws->MacRelease? {
+        func list(_ arr:[[String:Any]],installed:String=i1.version)throws->MacRelease? {
             try MacRelease.latest(JSONSerialization.data(withJSONObject:arr),after:installed)
         }
         let payload=release(tag:"mac-v"+i2.version)
@@ -82,6 +82,15 @@ import Foundation
         for s in ["1", "01.2.3", "1.2.3/evil", "1.2.-1", "..", "1.2.3+4"] {precondition(CommunityVersion(s)==nil)}
         reject {_=try list([release(tag:"mac-v"+i2.version,proof:false)])}
         try chosen.check(disk,proof:signature,key:publicKey)
+        // Existing installations must also be able to verify the new DMG.
+        // Older builds from before the updater may not include this file.
+        let currentKey=old.appendingPathComponent("Contents/Resources/UpdatePublicKey.txt")
+        if fs.fileExists(atPath:currentKey.path) {
+            let encoded=try String(contentsOf:currentKey,encoding:.utf8).trimmingCharacters(in:.whitespacesAndNewlines)
+            let installedKey=Data(base64Encoded:encoded)!
+            try chosen.check(disk,proof:signature,key:installedKey)
+            print("PASS signed update verified by the previously installed public key")
+        }
         reject {try chosen.check(disk,proof:Data(repeating:0,count:64),key:publicKey)}
         reject {try chosen.check(disk,proof:signature,key:Data(repeating:0,count:32))}
         reject {try chosen.check(proof,proof:signature,key:publicKey)}

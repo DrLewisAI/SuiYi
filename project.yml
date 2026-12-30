@@ -138,8 +138,8 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         PRODUCT_BUNDLE_IDENTIFIER: $(SUIYI_ID).mac
-        CURRENT_PROJECT_VERSION: 41
-        MARKETING_VERSION: '1.3.1'
+        CURRENT_PROJECT_VERSION: 42
+        MARKETING_VERSION: '1.3.2'
         PRODUCT_NAME: 随译社区版
         PRODUCT_MODULE_NAME: SuiYiMac
         GENERATE_INFOPLIST_FILE: NO
@@ -202,8 +202,8 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         PRODUCT_BUNDLE_IDENTIFIER: org.suiyi.inputmethod.SuiYiCommunity
-        CURRENT_PROJECT_VERSION: 41
-        MARKETING_VERSION: '1.3.1'
+        CURRENT_PROJECT_VERSION: 42
+        MARKETING_VERSION: '1.3.2'
         PRODUCT_NAME: SuiYiCommunityInput
         PRODUCT_MODULE_NAME: SuiYiInput
         GENERATE_INFOPLIST_FILE: NO

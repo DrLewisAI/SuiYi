@@ -36,7 +36,8 @@ struct MacDraftEditor: NSViewRepresentable {
     private var needsFollow = true
     private let margin: CGFloat = 3
     private let font = NSFont.systemFont(ofSize:16,weight:.regular)
-    private var lineHeight: CGFloat { ceil(manager.defaultLineHeight(for:font)) + 2 }
+    private let lineSpacing: CGFloat = 2
+    private var lineHeight: CGFloat { ceil(manager.defaultLineHeight(for:font)) + lineSpacing }
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { false }
@@ -77,7 +78,7 @@ struct MacDraftEditor: NSViewRepresentable {
             for c in display { offsets.append(offsets.last! + c.utf16.count) }
         }
         let para = NSMutableParagraphStyle()
-        para.lineSpacing = 2
+        para.lineSpacing = lineSpacing
         para.lineBreakMode = .byCharWrapping
         let string = NSMutableAttributedString(string:display,attributes:[
             .font:font, .foregroundColor:NSColor(Color.ink), .paragraphStyle:para, .ligature:0
@@ -116,7 +117,8 @@ struct MacDraftEditor: NSViewRepresentable {
     }
     func measuredHeight(width:CGFloat) -> CGFloat {
         layoutText(width:width)
-        return min(lineHeight*CGFloat(maxLines),fullHeight) + 4
+        // TextKit adds spacing between lines but never below the last one.
+        return min(lineHeight*CGFloat(maxLines) - lineSpacing,fullHeight) + 4
     }
     private func caretBox(_ offset:Int) -> NSRect {
         let pos = offsets[index(offset)]
@@ -138,7 +140,11 @@ struct MacDraftEditor: NSViewRepresentable {
         let caret = caretBox(insertion)
         if needsFollow {
             if caret.minY < scroll { scroll = caret.minY }
-            if caret.maxY > scroll + bounds.height - 4 { scroll = caret.maxY-bounds.height+4 }
+            if caret.maxY > scroll + bounds.height - 4 {
+                // Scroll by whole rows when following the caret. Keep wheel motion continuous.
+                let overflow = caret.maxY - bounds.height + 4
+                scroll = min(caret.minY,ceil(overflow / lineHeight) * lineHeight)
+            }
             needsFollow = false
         }
         scroll = min(maximumScroll,max(0,scroll))
