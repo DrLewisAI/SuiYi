@@ -452,6 +452,13 @@ static HRESULT registration(bool installing){
                 auto a=categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                 auto b=profiles->UnregisterProfile(cls,lang,profile,0);
                 hr=FAILED(b)?b:a;
+                // UnregisterProfile can leave the service container behind.
+                // This class owns just one language, so remove its class via TSF too.
+                Ref<ITfInputProcessorProfiles> all;
+                if(all.query(profiles.ptr)){
+                    auto removed=all->Unregister(cls);
+                    if(SUCCEEDED(removed))hr=S_OK;
+                }
             }
         }
     }

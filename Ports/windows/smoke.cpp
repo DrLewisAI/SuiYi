@@ -1,5 +1,6 @@
 #include "platform.h"
 #include <msctf.h>
+#include <richedit.h>
 #include <iostream>
 using namespace win;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
@@ -16,6 +17,40 @@ static void pump(){
         Sleep(10);
     }
 }
+static bool testEditor(ITfThreadMgr* manager,HWND edit){
+    ITfKeystrokeMgr* keyboard=nullptr;
+    if(FAILED(manager->QueryInterface(IID_ITfKeystrokeMgr,reinterpret_cast<void**>(&keyboard))))return false;
+    CLSID foreground{};
+    auto foregroundStatus=keyboard->GetForeground(&foreground);
+    std::cout<<"Foreground keyboard "<<std::hex<<foregroundStatus<<" matches "<<(foreground==cls)<<"\n";
+    auto stroke=[&](WPARAM key){
+        if(GetFocus()!=edit)return false;
+        LPARAM flags=1|(MapVirtualKeyW(UINT(key),MAPVK_VK_TO_VSC)<<16);
+        BOOL accepted=FALSE;
+        auto probe=keyboard->TestKeyDown(key,flags,&accepted);
+        if(FAILED(probe)||!accepted){std::cerr<<"Rejected test key "<<std::hex<<probe<<"\n";return false;}
+        auto status=keyboard->KeyDown(key,flags,&accepted);
+        if(FAILED(status)||!accepted){std::cerr<<"Rejected input "<<std::hex<<status<<"\n";return false;}
+        flags|=0xC0000000;
+        if(SUCCEEDED(keyboard->TestKeyUp(key,flags,&accepted)) && accepted)keyboard->KeyUp(key,flags,&accepted);
+        return true;
+    };
+    auto matches=[&](const wchar_t* expected){
+        wchar_t actual[80]={};
+        GetWindowTextW(edit,actual,80);
+        return wcscmp(actual,expected)==0;
+    };
+    bool ok=foregroundStatus==S_OK && foreground==cls;
+    for(auto c:std::string("NIHAO"))ok=ok && stroke(c) && matches(L"");
+    ok=ok && stroke(VK_SPACE) && matches(L"你好");
+    if(ok)std::cout<<"PASS nihao and one Space committed one greeting in a real RichEdit control\n";
+    for(auto c:std::string("ZHONGWEM"))ok=ok && stroke(c);
+    ok=ok && stroke(VK_BACK) && stroke('N') && stroke(VK_SPACE) && matches(L"你好中文");
+    if(ok)std::cout<<"PASS correcting a spelling preserved the existing text\n";
+    keyboard->Release();
+    return ok;
+}
+
 int run(bool installed){
     auto dir=folder(nullptr);
     HMODULE dll=LoadLibraryExW((dir+L"SuiYiIME.dll").c_str(),nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR);
@@ -48,8 +83,11 @@ int run(bool installed){
         hr=mgr->Activate(&id);
         if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
         HWND host=CreateWindowExW(0,L"STATIC",L"SuiYi test",WS_OVERLAPPEDWINDOW|WS_VISIBLE,0,0,640,320,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
-        HWND edit=CreateWindowExW(0,L"EDIT",L"",WS_CHILD|WS_VISIBLE|ES_MULTILINE,0,0,500,160,host,nullptr,GetModuleHandleW(nullptr),nullptr);
+        HMODULE rich=LoadLibraryExW(L"msftedit.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if(!rich)return 18;
+        HWND edit=CreateWindowExW(0,MSFTEDIT_CLASS,L"",WS_CHILD|WS_VISIBLE|ES_MULTILINE,0,0,500,160,host,nullptr,GetModuleHandleW(nullptr),nullptr);
         if(!host || !edit)return 17;
+        SendMessageW(edit,EM_SETEDITSTYLE,SES_USECTF,SES_USECTF);
         SetFocus(edit);pump();
         ITfInputProcessorProfileMgr* profiles=nullptr;
         hr=CoCreateInstance(CLSID_TF_InputProcessorProfiles,nullptr,CLSCTX_INPROC_SERVER,__uuidof(ITfInputProcessorProfileMgr),reinterpret_cast<void**>(&profiles));
@@ -116,6 +154,7 @@ int run(bool installed){
         HRESULT read=profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD,&active);
         bool enabled=SUCCEEDED(hr) && read==S_OK && active.clsid==cls && active.guidProfile==profile;
         std::cout<<"Active profile query "<<std::hex<<read<<" LANGID "<<active.langid<<" matches "<<enabled<<"\n";
+        bool wrote=enabled && testEditor(mgr,edit);
         if(enabled)profiles->DeactivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
         if(legacy){
             if(priorLang && priorLang!=0x0804)legacy->ChangeCurrentLanguage(priorLang);
@@ -126,6 +165,7 @@ int run(bool installed){
         if(!registered)return 14;
         if(!enabled){std::cerr<<"Active profile did not match "<<std::hex<<read<<"\n";return 16;}
         std::cout<<"PASS Windows TSF selected the registered profile\n";
+        if(!wrote){std::cerr<<"RichEdit typing did not pass\n";return 19;}
     }
     return 0;
 }

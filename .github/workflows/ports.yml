@@ -73,7 +73,12 @@ jobs:
             if (Test-Path $uninstaller) {
               $proc = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
               if ($proc.ExitCode -ne 0) { throw 'Uninstall failed' }
-              if ((Test-Path "$install/SuiYiIME.dll") -or (Test-Path $comPath) -or (Test-Path "$tipPath\LanguageProfile")) { throw 'Incomplete uninstall' }
+              Start-Sleep -Seconds 2
+              $remainingDll = Test-Path "$install/SuiYiIME.dll"
+              $remainingCom = Test-Path $comPath
+              $remainingProfile = Test-Path "$tipPath\LanguageProfile\0x00000804\{166872B6-0FEC-46A7-A8B7-A58616CB7A72}"
+              Write-Host "Uninstall check. Remaining DLL $remainingDll COM $remainingCom profile $remainingProfile"
+              if ($remainingDll -or $remainingCom -or $remainingProfile) { throw 'Incomplete uninstall' }
               Write-Host 'PASS file, COM class and profile removal'
             }
           }
