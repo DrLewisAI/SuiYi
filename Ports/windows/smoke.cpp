@@ -24,34 +24,42 @@ int run(bool installed){
     events->OnTestKeyDown(nullptr,'N',0,&consumed);
     if(consumed)return 8;
     events->Release();
-    ITfThreadMgr* mgr=nullptr;
-    hr=CoCreateInstance(CLSID_TF_ThreadMgr,nullptr,CLSCTX_INPROC_SERVER,IID_ITfThreadMgr,reinterpret_cast<void**>(&mgr));
-    if(FAILED(hr)||!mgr)return 9;
-    TfClientId id=0;
-    hr=mgr->Activate(&id);
-    if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
-    // The document manager and the text service have different TSF client IDs.
-    ITfClientId* ids=nullptr;
-    hr=mgr->QueryInterface(__uuidof(ITfClientId),reinterpret_cast<void**>(&ids));
-    if(FAILED(hr))return 15;
-    TfClientId serviceId=0;
-    hr=ids->GetClientId(cls,&serviceId);ids->Release();
-    if(FAILED(hr)){std::cerr<<"Client ID "<<std::hex<<hr<<"\n";return 16;}
-    hr=ime->Activate(mgr,serviceId);
-    if(FAILED(hr)){std::cerr<<"Input service "<<std::hex<<hr<<"\n";return 11;}
-    ime->Deactivate();ime->Release();mgr->Deactivate();mgr->Release();
+    ime->Release();
     if(unload()!=S_OK)return 12;
     FreeLibrary(dll);
+    std::cout<<"PASS DLL factory, COM interfaces and null context guard\n";
     if(installed){
         ITfInputProcessorProfileMgr* profiles=nullptr;
         hr=CoCreateInstance(CLSID_TF_InputProcessorProfiles,nullptr,CLSCTX_INPROC_SERVER,__uuidof(ITfInputProcessorProfileMgr),reinterpret_cast<void**>(&profiles));
         if(FAILED(hr))return 13;
         TF_INPUTPROCESSORPROFILE info{};
-        hr=profiles->GetProfile(1,0x0804,cls,profile,nullptr,&info);
-        profiles->Release();
-        if(hr!=S_OK||info.clsid!=cls)return 14;
+        hr=profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,&info);
+        if(hr!=S_OK||info.clsid!=cls){
+            std::cerr<<"Profile not registered "<<std::hex<<hr<<"\n";return 14;
+        }
+        std::cout<<"PASS registered language profile\n";
+        ITfTextInputProcessor* installedIme=nullptr;
+        hr=CoCreateInstance(cls,nullptr,CLSCTX_INPROC_SERVER,IID_ITfTextInputProcessor,reinterpret_cast<void**>(&installedIme));
+        if(FAILED(hr)){std::cerr<<"COM registration "<<std::hex<<hr<<"\n";return 15;}
+        installedIme->Release();
+        // Only TSF may activate a keyboard service. Ask the OS for this
+        // registered profile in the disposable runner's test process.
+        ITfThreadMgr* mgr=nullptr;
+        hr=CoCreateInstance(CLSID_TF_ThreadMgr,nullptr,CLSCTX_INPROC_SERVER,IID_ITfThreadMgr,reinterpret_cast<void**>(&mgr));
+        if(FAILED(hr)||!mgr)return 9;
+        TfClientId id=0;
+        hr=mgr->Activate(&id);
+        if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
+        hr=profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
+        std::cout<<"ActivateProfile result "<<std::hex<<hr<<"\n";
+        TF_INPUTPROCESSORPROFILE active{};
+        HRESULT read=profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD,&active);
+        bool enabled=SUCCEEDED(hr) && read==S_OK && active.clsid==cls && active.guidProfile==profile;
+        if(enabled)profiles->DeactivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
+        profiles->Release();mgr->Deactivate();mgr->Release();
+        if(!enabled){std::cerr<<"Active profile did not match "<<std::hex<<read<<"\n";return 16;}
+        std::cout<<"PASS Windows TSF selected the registered profile\n";
     }
-    std::cout<<"PASS DLL, COM, TSF activation and deactivation, missing context guard\n";
     return 0;
 }
 int main(int argc,char**){

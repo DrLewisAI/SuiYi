@@ -108,9 +108,9 @@ public final class Keyboard extends InputMethodService {
     }
     private TextView field(int color,int size){
         TextView t=label("",size,INK);t.setSingleLine(false);t.setMaxLines(3);
-        t.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);t.setPadding(px(10),px(6),px(10),px(6));
+        t.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         t.setMovementMethod(android.text.method.ScrollingMovementMethod.getInstance());
-        t.setBackground(cap(color,2));t.setMinHeight(px(40));
+        t.setBackground(cap(color,2));t.setPadding(px(11),px(7),px(11),px(7));t.setMinHeight(px(40));
         panel.addView(t,new LinearLayout.LayoutParams(-1,-2));
         return t;
     }
@@ -118,6 +118,17 @@ public final class Keyboard extends InputMethodService {
         panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);panel.setBackgroundColor(BASE);panel.setPadding(px(3),px(1),px(3),px(5));
         panel.setLayoutParams(new ViewGroup.LayoutParams(-1,-2));
+        // On Android 15 the keyboard can extend underneath the gesture or
+        // three-button navigation bar. Protect the complete hit rectangles.
+        if(Build.VERSION.SDK_INT>=30){
+            panel.setOnApplyWindowInsetsListener((view,window)->{
+                WindowInsets top=view.getRootWindowInsets();
+                android.graphics.Insets nav=(top==null?window:top).getInsets(WindowInsets.Type.navigationBars());
+                view.setPadding(px(3)+nav.left,px(1),px(3)+nav.right,px(5)+nav.bottom);
+                return window;
+            });
+            panel.post(()->panel.requestApplyInsets());
+        }
         if(engine==null){
             TextView retry=label("词库未能载入，点此切换输入法",16,TEAL);
             retry.setOnClickListener(v->picker());panel.addView(retry,-1,px(90));return panel;
@@ -216,7 +227,7 @@ public final class Keyboard extends InputMethodService {
         if(spelling() && opts!=null)for(int i=0;i<opts.length();i++){
             final int index=i;
             TextView t=label(opts.optString(i),18,i==0?TEAL:INK);
-            t.setPadding(px(13),0,px(13),0);t.setMinWidth(px(47));t.setBackground(cap(i==0?LIGHT:Color.WHITE,2));
+            t.setBackground(cap(i==0?LIGHT:Color.WHITE,2));t.setPadding(px(13),0,px(13),0);t.setMinWidth(px(47));
             t.setOnClickListener(v->keyAction(PICK,index,""));strip.addView(t,-2,-1);
         }
         scroll.setVisibility(spelling()?View.VISIBLE:View.GONE);
