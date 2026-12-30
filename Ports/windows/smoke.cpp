@@ -30,7 +30,14 @@ int run(bool installed){
     TfClientId id=0;
     hr=mgr->Activate(&id);
     if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
-    hr=ime->Activate(mgr,id);
+    // The document manager and the text service have different TSF client IDs.
+    ITfClientId* ids=nullptr;
+    hr=mgr->QueryInterface(__uuidof(ITfClientId),reinterpret_cast<void**>(&ids));
+    if(FAILED(hr))return 15;
+    TfClientId serviceId=0;
+    hr=ids->GetClientId(cls,&serviceId);ids->Release();
+    if(FAILED(hr)){std::cerr<<"Client ID "<<std::hex<<hr<<"\n";return 16;}
+    hr=ime->Activate(mgr,serviceId);
     if(FAILED(hr)){std::cerr<<"Input service "<<std::hex<<hr<<"\n";return 11;}
     ime->Deactivate();ime->Release();mgr->Deactivate();mgr->Release();
     if(unload()!=S_OK)return 12;

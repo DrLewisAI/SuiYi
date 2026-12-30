@@ -295,13 +295,19 @@ public:
         AddRef();return S_OK;
     }
     HRESULT STDMETHODCALLTYPE Activate(ITfThreadMgr* mgr,TfClientId id)override{
-        if(!mgr||manager||!dict.available())return E_FAIL;
+        if(!mgr||manager)return E_INVALIDARG;
+        if(!dict.available())return HRESULT_FROM_WIN32(ERROR_BAD_FORMAT);
         manager=mgr;manager->AddRef();client=id;
         Ref<ITfKeystrokeMgr> keyboard;
         Ref<ITfSource> src;
-        if(!panel.create(module) || !src.query(mgr) ||
-           FAILED(src->AdviseSink(IID_ITfThreadMgrEventSink,static_cast<ITfThreadMgrEventSink*>(this),&events))||
-           !keyboard.query(mgr)||FAILED(keyboard->AdviseKeyEventSink(client,this,TRUE))){Deactivate();return E_FAIL;}
+        HRESULT hr=S_OK;
+        if(!panel.create(module))hr=HRESULT_FROM_WIN32(ERROR_INVALID_WINDOW_HANDLE);
+        else if(!src.query(mgr)||!keyboard.query(mgr))hr=E_NOINTERFACE;
+        else {
+            hr=src->AdviseSink(IID_ITfThreadMgrEventSink,static_cast<ITfThreadMgrEventSink*>(this),&events);
+            if(SUCCEEDED(hr))hr=keyboard->AdviseKeyEventSink(client,this,TRUE);
+        }
+        if(FAILED(hr)){Deactivate();return hr;}
         panel.invoke=[this](C c,int arg){if(activeTarget())execute(c,arg);else forget();};
         panel.poll=[this]{
             if(!activeTarget()){forget();return;}
