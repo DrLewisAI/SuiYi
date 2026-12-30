@@ -16,6 +16,9 @@ using namespace sy;
 using C=Command;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
 constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
+// Desktop input indicator category (GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT).
+// Do not claim secure desktop or Store-app capabilities.
+constexpr GUID tray={0x25504fb4,0x7bab,0x4bc1,{0x9c,0x69,0xcf,0x81,0x89,0x0f,0x0e,0xf5}};
 constexpr LANGID lang=MAKELANGID(LANG_CHINESE,SUBLANG_CHINESE_SIMPLIFIED);
 constexpr auto desc=L"随译社区版";
 HINSTANCE module=nullptr;
@@ -416,10 +419,15 @@ static HRESULT registration(bool installing){
                 hr=profiles->RegisterProfile(cls,lang,profile,desc,ULONG(wcslen(desc)),file.data(),ULONG(file.size()),0,nullptr,0,TRUE,0);
                 if(SUCCEEDED(hr)){
                     hr=categories->RegisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
-                    if(FAILED(hr))profiles->UnregisterProfile(cls,lang,profile,0);
+                    if(SUCCEEDED(hr))hr=categories->RegisterCategory(cls,tray,cls);
+                    if(FAILED(hr)){
+                        categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
+                        profiles->UnregisterProfile(cls,lang,profile,0);
+                    }
                 }
             }else{
                 setProfile(false);
+                categories->UnregisterCategory(cls,tray,cls);
                 auto a=categories->UnregisterCategory(cls,GUID_TFCAT_TIP_KEYBOARD,cls);
                 auto b=profiles->UnregisterProfile(cls,lang,profile,0);
                 hr=FAILED(b)?b:a;

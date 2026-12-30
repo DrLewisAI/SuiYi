@@ -5,6 +5,17 @@ using namespace win;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
 constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
 
+static void pump(){
+    DWORD end=GetTickCount()+500;
+    while(static_cast<LONG>(end-GetTickCount())>0){
+        MSG msg;
+        while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        Sleep(10);
+    }
+}
 int run(bool installed){
     auto dir=folder(nullptr);
     HMODULE dll=LoadLibraryExW((dir+L"SuiYiIME.dll").c_str(),nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR);
@@ -36,6 +47,10 @@ int run(bool installed){
         TfClientId id=0;
         hr=mgr->Activate(&id);
         if(FAILED(hr)){std::cerr<<"Thread manager "<<std::hex<<hr<<"\n";return 10;}
+        HWND host=CreateWindowExW(0,L"STATIC",L"SuiYi test",WS_OVERLAPPEDWINDOW|WS_VISIBLE,0,0,640,320,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
+        HWND edit=CreateWindowExW(0,L"EDIT",L"",WS_CHILD|WS_VISIBLE|ES_MULTILINE,0,0,500,160,host,nullptr,GetModuleHandleW(nullptr),nullptr);
+        if(!host || !edit)return 17;
+        SetFocus(edit);pump();
         ITfInputProcessorProfileMgr* profiles=nullptr;
         hr=CoCreateInstance(CLSID_TF_InputProcessorProfiles,nullptr,CLSCTX_INPROC_SERVER,__uuidof(ITfInputProcessorProfileMgr),reinterpret_cast<void**>(&profiles));
         if(FAILED(hr))return 13;
@@ -64,6 +79,18 @@ int run(bool installed){
             std::cout<<"Profile description status "<<std::hex<<exists<<"\n";
             if(description)SysFreeString(description);
         }
+        TF_INPUTPROCESSORPROFILE control{};
+        auto controlResult=profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD,&control);
+        std::cout<<"Baseline OS input profile "<<std::hex<<controlResult<<" LANGID "<<control.langid<<" test focus "<<(GetFocus()==edit)<<"\n";
+        IEnumTfInputProcessorProfiles* it=nullptr;
+        hr=profiles->EnumProfiles(0x0804,&it);
+        int entries=0;bool found=false;
+        if(it){
+            TF_INPUTPROCESSORPROFILE item{};ULONG n=0;
+            while(it->Next(1,&item,&n)==S_OK && n){entries++;if(item.clsid==cls)found=true;}
+            it->Release();
+        }
+        std::cout<<"Chinese profiles "<<std::dec<<entries<<" includes ours "<<found<<" enumeration "<<std::hex<<hr<<"\n";
         TF_INPUTPROCESSORPROFILE info{};
         hr=profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,&info);
         bool registered=hr==S_OK && info.clsid==cls;
@@ -76,14 +103,17 @@ int run(bool installed){
             std::cout<<"ActivateLanguageProfile "<<std::hex<<legacyActivation<<"\n";
         }
         std::cout<<"ActivateProfile result "<<std::hex<<hr<<"\n";
+        pump();
         TF_INPUTPROCESSORPROFILE active{};
         HRESULT read=profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD,&active);
         bool enabled=SUCCEEDED(hr) && read==S_OK && active.clsid==cls && active.guidProfile==profile;
+        std::cout<<"Active profile query "<<std::hex<<read<<" LANGID "<<active.langid<<" matches "<<enabled<<"\n";
         if(enabled)profiles->DeactivateProfile(TF_PROFILETYPE_INPUTPROCESSOR,0x0804,cls,profile,nullptr,0);
         if(legacy){
             if(priorLang && priorLang!=0x0804)legacy->ChangeCurrentLanguage(priorLang);
             legacy->Release();
         }
+        DestroyWindow(host);
         profiles->Release();mgr->Deactivate();mgr->Release();
         if(!registered)return 14;
         if(!enabled){std::cerr<<"Active profile did not match "<<std::hex<<read<<"\n";return 16;}
