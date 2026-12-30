@@ -11,7 +11,7 @@ struct Panel {
     HWND hwnd=nullptr;
     HMODULE module=nullptr;
     std::wstring name;
-    HFONT font=nullptr,small=nullptr;
+    HFONT font=nullptr,captionFont=nullptr;
     COLORREF teal=RGB(0,106,93),ink=RGB(21,47,45),mist=RGB(222,245,236),paper=RGB(250,252,251);
     const Session* state=nullptr;
     unsigned page=0;
@@ -60,7 +60,7 @@ struct Panel {
     void close(){
         if(hwnd){hide();SetWindowLongPtrW(hwnd,GWLP_USERDATA,0);DestroyWindow(hwnd);hwnd=nullptr;}
         if(module && !name.empty()){UnregisterClassW(name.c_str(),module);module=nullptr;}
-        if(font){DeleteObject(font);font=nullptr;}if(small){DeleteObject(small);small=nullptr;}
+        if(font){DeleteObject(font);font=nullptr;}if(captionFont){DeleteObject(captionFont);captionFont=nullptr;}
     }
     ~Panel(){close();}
     void show(const Session& s,unsigned at,RECT caret){
@@ -72,9 +72,9 @@ struct Panel {
         if(!font || scale!=dpi){
             scale=dpi;
             if(font)DeleteObject(font);
-            if(small)DeleteObject(small);
+            if(captionFont)DeleteObject(captionFont);
             font=CreateFontW(-px(16),0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Microsoft YaHei UI");
-            small=CreateFontW(-px(13),0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Microsoft YaHei UI");
+            captionFont=CreateFontW(-px(13),0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Microsoft YaHei UI");
         }
         int height=s.translate?(s.hasPreview()?178:(s.composing()?148:132)):73;
         int width=px(446),h=px(height);
@@ -101,7 +101,7 @@ struct Panel {
         auto draw=[&](std::wstring label,int x,int y,int w,int h,COLORREF fg,bool tiny=false,bool wrap=false){
             RECT box={px(x),px(y),px(x+w),px(y+h)};
             SetTextColor(dc,fg);
-            auto old=SelectObject(dc,tiny?small:font);
+            auto old=SelectObject(dc,tiny?captionFont:font);
             DrawTextW(dc,label.c_str(),int(label.size()),&box,DT_NOPREFIX|DT_END_ELLIPSIS|
                       (wrap?DT_WORDBREAK|DT_EDITCONTROL:DT_VCENTER|DT_SINGLELINE));
             SelectObject(dc,old);

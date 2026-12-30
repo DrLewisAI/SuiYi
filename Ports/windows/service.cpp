@@ -384,7 +384,7 @@ BOOL WINAPI DllMain(HINSTANCE instance,DWORD why,LPVOID){
     if(why==DLL_PROCESS_ATTACH)module=instance;
     return TRUE;
 }
-#define SY_EXPORT extern "C" __declspec(dllexport) HRESULT WINAPI
+#define SY_EXPORT extern "C" HRESULT WINAPI
 SY_EXPORT DllGetClassObject(REFCLSID id,REFIID iid,void** out){
     if(!out)return E_POINTER;
     *out=nullptr;
