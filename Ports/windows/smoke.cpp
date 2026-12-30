@@ -6,8 +6,8 @@ using namespace win;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
 constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
 
-static void pump(){
-    DWORD end=GetTickCount()+500;
+static void pump(DWORD delay=500){
+    DWORD end=GetTickCount()+delay;
     while(static_cast<LONG>(end-GetTickCount())>0){
         MSG msg;
         while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){
@@ -24,7 +24,7 @@ static bool testEditor(ITfThreadMgr* manager,HWND edit){
     auto foregroundStatus=keyboard->GetForeground(&foreground);
     std::cout<<"Foreground keyboard "<<std::hex<<foregroundStatus<<" matches "<<(foreground==cls)<<"\n";
     auto stroke=[&](WPARAM key){
-        if(GetFocus()!=edit)return false;
+        if(GetFocus()!=edit){std::cerr<<"Test field lost focus\n";return false;}
         LPARAM flags=1|(MapVirtualKeyW(UINT(key),MAPVK_VK_TO_VSC)<<16);
         BOOL accepted=FALSE;
         auto probe=keyboard->TestKeyDown(key,flags,&accepted);
@@ -33,15 +33,19 @@ static bool testEditor(ITfThreadMgr* manager,HWND edit){
         if(FAILED(status)||!accepted){std::cerr<<"Rejected input "<<std::hex<<status<<"\n";return false;}
         flags|=0xC0000000;
         if(SUCCEEDED(keyboard->TestKeyUp(key,flags,&accepted)) && accepted)keyboard->KeyUp(key,flags,&accepted);
+        pump(40);
         return true;
     };
     auto matches=[&](const wchar_t* expected){
         wchar_t actual[80]={};
         GetWindowTextW(edit,actual,80);
-        return wcscmp(actual,expected)==0;
+        bool same=wcscmp(actual,expected)==0;
+        if(!same)std::cerr<<"Sample mismatch expected length "<<wcslen(expected)<<" observed "<<wcslen(actual)<<"\n";
+        return same;
     };
     bool ok=foregroundStatus==S_OK && foreground==cls;
     for(auto c:std::string("NIHAO"))ok=ok && stroke(c) && matches(L"");
+    std::cout<<"Before space, no literal pinyin "<<ok<<"\n";
     ok=ok && stroke(VK_SPACE) && matches(L"你好");
     if(ok)std::cout<<"PASS nihao and one Space committed one greeting in a real RichEdit control\n";
     for(auto c:std::string("ZHONGWEM"))ok=ok && stroke(c);

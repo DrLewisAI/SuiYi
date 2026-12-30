@@ -137,10 +137,17 @@ public:
         }
         if(output.empty())return S_OK;
         if(!allowSelection && selected)return E_ACCESSDENIED;
-        Ref<ITfInsertAtSelection> ins;
-        if(!ins.query(context))return E_FAIL;
-        HRESULT hr=ins->InsertTextAtSelection(ec,TF_IAS_NOQUERY,output.data(),LONG(output.size()),nullptr);
+        // Write to the exact range inspected under this edit cookie. A
+        // failed caret move must never cause the insertion to be replayed.
+        HRESULT hr=range->SetText(ec,0,output.data(),LONG(output.size()));
         inserted=hr==S_OK;
+        if(inserted && SUCCEEDED(range->Collapse(ec,TF_ANCHOR_END))){
+            TF_SELECTION next={};
+            next.range=range.ptr;
+            next.style.ase=TF_AE_NONE;
+            next.style.fInterimChar=FALSE;
+            context->SetSelection(ec,1,&next);
+        }
         return hr;
     }
 };
