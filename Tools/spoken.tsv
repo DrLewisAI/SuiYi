@@ -1,0 +1,165 @@
+# 日常会话词频修正。每个拼音音节用空格分隔，最后一栏是相对权重。
+是	shi	33000000
+吧	ba	13600000
+嗯	en	9300000
+就	jiu	20000000
+现在	xian zai	8900000
+先	xian	9000000
+我想要	wo xiang yao	5700000
+想去	xiang qu	3600000
+我要去	wo yao qu	4200000
+我想去	wo xiang qu	8100000
+我想问	wo xiang wen	6100000
+我想知道	wo xiang zhi dao	5800000
+我喜欢	wo xi huan	7100000
+我知道	wo zhi dao	5100000
+我知道了	wo zhi dao le	5100000
+我不知道	wo bu zhi dao	6000000
+我可以	wo ke yi	6500000
+你可以	ni ke yi	5900000
+能不能	neng bu neng	5200000
+你在	ni zai	4100000
+我们	wo men	12000000
+他们	ta men	9600000
+大家好	da jia hao	8000000
+中国	zhong guo	11000000
+中国人	zhong guo ren	7300000
+北京	bei jing	7100000
+上海	shang hai	6200000
+这样	zhe yang	6500000
+之前	zhi qian	6000000
+正在	zheng zai	5800000
+怎么	zen me	8700000
+怎么了	zen me le	6800000
+怎么办	zen me ban	6800000
+为什么	wei shen me	9500000
+什么时候	shen me shi hou	5100000
+怎么样	zen me yang	6400000
+什么	shen me	7900000
+什么事	shen me shi	3400000
+什么情况	shen me qing kuang	5400000
+正常	zheng chang	4500000
+使用	shi yong	4200000
+输入	shu ru	4200000
+拼音	pin yin	4800000
+打字	da zi	5200000
+键盘	jian pan	5200000
+感觉	gan jue	5700000
+可能	ke neng	6000000
+需要	xu yao	5900000
+应该	ying gai	5100000
+电脑	dian nao	5200000
+手机	shou ji	6000000
+东西	dong xi	4100000
+时间	shi jian	7200000
+已经	yi jing	6600000
+就是	jiu shi	6500000
+有没有	you mei you	7400000
+没事	mei shi	5400000
+试一下	shi yi xia	5700000
+试试	shi shi	4900000
+试一试	shi yi shi	5300000
+等一会	deng yi hui	5500000
+试试看	shi shi kan	4600000
+帮我	bang wo	5300000
+看一下	kan yi xia	4300000
+发给我	fa gei wo	5200000
+告诉我	gao su wo	4800000
+行吗	xing ma	4300000
+好的呀	hao de ya	4500000
+没关系	mei guan xi	5500000
+不客气	bu ke qi	5600000
+不好意思	bu hao yi si	6000000
+对不起	dui bu qi	6200000
+没意思	mei yi si	4700000
+吃饭	chi fan	4700000
+一起	yi qi	6400000
+好吃	hao chi	4900000
+晚上好	wan shang hao	4500000
+下午好	xia wu hao	4100000
+晚安	wan an	7300000
+晚点	wan dian	3700000
+下午	xia wu	6300000
+上午	shang wu	6100000
+晚上	wan shang	6500000
+早上	zao shang	5500000
+中午	zhong wu	5500000
+今天晚上	jin tian wan shang	5800000
+明天早上	ming tian zao shang	5600000
+明天晚上	ming tian wan shang	5000000
+今天下午	jin tian xia wu	5900000
+明天下午	ming tian xia wu	5600000
+今天上午	jin tian shang wu	5400000
+明天上午	ming tian shang wu	5300000
+明天中午	ming tian zhong wu	5000000
+今天天气	jin tian tian qi	5400000
+明天天气	ming tian tian qi	5100000
+那就	na jiu	4200000
+下班	xia ban	4800000
+上班	shang ban	4400000
+一会儿	yi hui er	4800000
+回家	hui jia	4800000
+给你	gei ni	5000000
+有时间	you shi jian	5500000
+在干嘛	zai gan ma	5500000
+在吗	zai ma	5900000
+喝咖啡	he ka fei	4600000
+咖啡	ka fei	4800000
+喝杯咖啡	he bei ka fei	3700000
+喝杯茶	he bei cha	2700000
+不太	bu tai	5600000
+好用	hao yong	4700000
+不太行	bu tai xing	5200000
+有点	you dian	5400000
+一点	yi dian	5500000
+注意	zhu yi	4200000
+下次	xia ci	4600000
+哈哈哈哈	ha ha ha ha	4600000
+永远的神	yong yuan de shen	3700000
+我的天	wo de tian	3600000
+我也是	wo ye shi	6750000
+太好了	tai hao le	5700000
+多久	duo jiu	4500000
+我在	wo zai	5800000
+在家	zai jia	3300000
+你好世界	ni hao shi jie	2600000
+你好吗	ni hao ma	9200000
+真好	zhen hao	3500000
+怎么回事	zen me hui shi	4300000
+今天晚些时候	jin tian wan xie shi hou	1600000
+没什么	mei shen me	3800000
+今天晚饭	jin tian wan fan	3700000
+有事	you shi	3500000
+有点忙	you dian mang	4200000
+吃什么	chi shen me	4300000
+方便吗	fang bian ma	3900000
+明早	ming zao	2900000
+半小时	ban xiao shi	3100000
+一起去	yi qi qu	3100000
+回复你	hui fu ni	3300000
+可以吗	ke yi ma	5700000
+下午茶	xia wu cha	3700000
+看电影	kan dian ying	4300000
+没时间	mei shi jian	4600000
+我想你	wo xiang ni	4500000
+我想问一下	wo xiang wen yi xia	4000000
+不着急	bu zhao ji	4300000
+怎么样了	zen me yang le	4700000
+辛苦啦	xin ku la	4700000
+怎么说	zen me shuo	3900000
+为什么呢	wei shen me ne	3900000
+简单	jian dan	3700000
+鼠标	shu biao	2900000
+文字	wen zi	3800000
+选择	xuan ze	4100000
+出发	chu fa	3700000
+同事	tong shi	3700000
+可以了	ke yi le	3700000
+有问题	you wen ti	4100000
+能否	neng fou	3900000
+模型	mo xing	3700000
+文件	wen jian	3600000
+学习	xue xi	4200000
+快捷键	kuai jie jian	3900000
+候选词	hou xuan ci	3900000
+输入框	shu ru kuang	3900000

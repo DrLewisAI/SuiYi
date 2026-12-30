@@ -1,0 +1,104 @@
+<div align="center">
+
+<img src="App/Assets.xcassets/BrandMark.imageset/BrandMark.png" alt="随译" width="76">
+
+# 随译 · SuiYi
+
+**在原来的输入框里打中文，挑一句合适的英文，按空格填入。**
+
+A native Pinyin keyboard for Mac and iPhone. Write in Chinese, compare English rewrites, and insert only the one you pick.
+
+[离线体验](#离线体验) · [Mac 快速开始](#mac-快速开始) · [iPhone 快速开始](#iphone-快速开始) · [翻译服务](#翻译服务) · [隐私说明](PRIVACY.md)
+
+</div>
+
+![外贸场景的操作示意。中文里的最早发货时间和不保证到货的限制都保留在英文里。](docs/keyboard.svg)
+
+随译把 Rime 全拼和翻译放进同一块键盘。给客户报交期、处理售后、给海外朋友回消息时，你可以留在当前应用，用中文打草稿，比较几种英文说法，再决定哪一句适合发出去。
+
+> **开发者预览**　Mac 输入法 1.2.2 · Mac 管理应用 1.2.0 · iOS 1.5.2<br>
+> 这里提供源码和本地体验页。实际安装需要 Mac 和 Xcode，尚未提供经过 Apple 公证的安装包或 TestFlight 邀请。上图是操作示意，译文为示例。
+
+## 从拼音到英文
+
+| 操作 | Mac | iPhone |
+| --- | --- | --- |
+| 进入翻译 | 按 ⇧ 空格 | 点「翻译」 |
+| 写好中文 | 全拼输入，空格选词 | 全拼输入，点候选或空格选词 |
+| 查看译文 | 选完中文后再按空格 | 点「翻译」确认本句 |
+| 调整语气 | 点「换个说法」，用左右箭头比较 | 点「换个说法」，滑动译文或点箭头 |
+| 填入当前版本 | 按空格或点「填入」 | 点「填入」或在拼音布局按空格 |
+
+默认按需翻译。普通中文输入在设备上完成。联网改写每次生成一个新版本，翻回旧版本不重复请求。填入后，由你决定何时发送。
+
+**同样是回消息，场景不同，表达也不同。** 在「翻译偏好」里可选择自然、外贸、客服、社媒或忠实。以下为中译英示例。
+
+| 场景 | 你想说 | 可以这样写 |
+| --- | --- | --- |
+| 外贸 | 300 件起订，报价不含运费。 | The minimum order is 300 units. Shipping is extra. |
+| 客服 | 收到退货申请了，核实完再回复你。 | We’ve received your return request. We’ll get back to you once we’ve checked the details. |
+| 社交 | 本来只想改个标题，结果把整篇都重写了！ | I went in to tweak the headline and somehow rewrote the whole thing! |
+
+联网英译会在本机检查部分金额、订单号、链接和账号。发现不一致时保留原文。**时区、交期、单位和承诺仍需人工核对。**
+
+## 离线体验
+
+只想看看操作手感，可以下载 [先体验.html](先体验.html) 后用浏览器打开。选一个场景，点「换个说法」，把喜欢的版本填入模拟草稿。无需登录、安装键盘或填写密钥。页面用预置例句演示，不会调用模型。
+
+## Mac 快速开始
+
+需要 macOS 15 或更新版本、完整的 Xcode 和网络。下载本仓库的 ZIP 并解压，或克隆仓库。打开终端，进入含有 `BuildMac.command` 的目录。
+
+```sh
+zsh BuildMac.command
+```
+
+1. 首次构建会从 Rime 官方 GitHub 下载固定版本的 macOS 库并核对哈希。之后可离线复用。脚本不会自动注册输入法。
+2. 打开生成的 `dist/SuiYi-Community-Mac.dmg`，把「随译社区版」拖到「应用程序」并从那里打开。先在试打窗口输入 `nihao`，空格应该得到「你好」。
+3. 点击「添加输入法」，按提示启用「随译社区版」。打开备忘录，选中该输入源，按 ⇧ 空格试译一句。首次使用 Apple 本机翻译时请先准备语言包。
+
+本机构建使用开发用签名。系统拦截时请停下检查来源和签名，保留系统安全保护。[安装、切换与移除说明](CommunityGuide.html)
+
+## iPhone 快速开始
+
+需要 iOS 18 或更新版本、Mac、Xcode、[uv](https://docs.astral.sh/uv/) 和已安装的 Python 3.10 或更新版本。先阅读[依赖说明](THIRD_PARTY.md)，再在项目根目录执行以下命令。
+
+```sh
+uv run --offline --no-project --no-python-downloads python -I -B prepare_ios.py --fetch
+uv run --offline --no-project --no-python-downloads python -I -B prepare_ios.py --check
+open SuiYi.xcodeproj
+```
+
+1. 选择 **SuiYi** 方案，可先在模拟器试打。脚本通过 curl 下载并校验固定的 15 份 iOS 依赖。uv 自身使用离线模式。
+2. 真机安装需要自己的开发团队、唯一的 `SUIYI_ID` 和主应用与扩展共用的钥匙串组。在 Xcode 选择设备后运行。
+3. 到「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」添加「随译社区版」，长按地球键切换。只用中文输入时可以保持「允许完全访问」关闭。联网翻译需要用户主动开启此权限。
+
+## 翻译服务
+
+| 服务 | 可用位置 | 准备方式 |
+| --- | --- | --- |
+| Apple 本机翻译 | Mac、iPhone | 默认选择。提前下载语言包，无需服务密钥 |
+| Google Gemini、DeepSeek | Mac、iPhone | 在随译设置中填写自己的 API 密钥。支持的模型以本机菜单为准 |
+| Antigravity / Helium | Mac 系统输入法 | 另行安装、登录官方工具，按[接入说明](LOCAL_EDITORS.md)配置。订阅通道按需确认，失败不会自动转用付费 API |
+| Codex、Claude Code | 开发者扩展点 | 仅预留接口，尚未接入登录和真实翻译 |
+
+程序不附带开发者的密钥、登录凭据或可共享的套餐用量。调用本机安装的订阅工具仍可能联网并留下会话。选择外部服务会向服务商发送本句和翻译要求，改写会附带本句已有的版本。自动翻译可选，停顿、改字和重试都可能产生费用。[查看数据流与清除方法](PRIVACY.md)
+
+## 把常用词带过来
+
+- 在「资料与偏好」选择自己导出的中文词表，支持 TXT、TSV、简易 CSV、搜狗 SGPU 和 Apple 文字替换 plist。先预览再确认。[查看词表示例](examples/words.tsv)
+- Mac 可主动预览系统中文文字替换。每次新导入会替换上次导入。社区版不扫描其他应用账号，也不跨设备同步。
+- iPhone 支持按键偏移学习、滑动改字和手动校准。可在「触控和纠错」关闭自适应。英文表达偏好按工作与日常场景在本机分别统计。
+- 邮箱、电话等快捷资料由你手动填写。输入快捷码后先显示标签，选中再填入。输入 `bq` 可选常用表情。
+
+## 参与开发
+
+欢迎贡献虚构的误触样例、翻译对照和编辑器适配。复现问题时请说明平台、版本、原始拼音、期望与实际结果，**请勿提交真实聊天、客户资料、词库备份、订单或密钥**。
+
+[构建与测试](TESTING.md) · [本机订阅接口](LOCAL_EDITORS.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md)
+
+`Shared` 包含输入状态、纠错、个性化与翻译。Mac 端使用 `Mac` 和 `IME`，iOS 端使用 `App` 和 `Keyboard`。`RimeKit` 连接 Swift 与 Rime。普通编译不需要 XcodeGen，修改项目结构时请同步更新 `project.yml` 和工程文件。
+
+## 许可
+
+随译自写代码采用 [MIT](LICENSE)。万象词典与语法数据适用 CC BY 4.0，Rime 引擎与其他依赖保留各自许可。再分发前请阅读[第三方来源、署名和加工说明](THIRD_PARTY.md)。

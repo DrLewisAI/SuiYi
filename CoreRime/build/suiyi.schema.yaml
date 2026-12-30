@@ -1,0 +1,66 @@
+__build_info:
+  rime_version: 1.19.0
+  timestamps:
+    default: 1798602609
+    default.custom: 0
+    suiyi.custom: 0
+    suiyi.schema: 1798602609
+engine:
+  filters:
+    - uniquifier
+  processors:
+    - speller
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - abc_segmentor
+    - fallback_segmentor
+  translators:
+    - script_translator
+grammar:
+  collocation_max_length: 6
+  collocation_min_length: 2
+  collocation_penalty: "-14"
+  language: "suiyi-talk-202612"
+  non_collocation_penalty: "-6"
+  rear_penalty: "-18"
+  weak_collocation_penalty: "-100"
+menu:
+  page_size: 5
+schema:
+  name: "随译全拼"
+  schema_id: suiyi
+  version: 1.0
+speller:
+  algebra:
+    - "erase/^(m|n|ng|hm|hng)$/"
+    - "derive/^([nl])ve$/$1ue/"
+    - "derive/^([jqxy])u/$1v/"
+    - "abbrev/^([a-z]).+$/$1/"
+    - "abbrev/^([zcs]h).+$/$1/"
+    - "derive/([aeiou])ng$/$1gn/"
+    - "derive/([aeiou])ng$/n$1g/"
+    - "derive/ian$/ain/"
+    - "derive/iao$/ioa/"
+    - "derive/uang$/aung/"
+    - "derive/uan$/aun/"
+    - "derive/([iu])e$/e$1/"
+    - "derive/([iu])a$/a$1/"
+  alphabet: abcdefghijklmnopqrstuvwxyz
+  auto_select: false
+  delimiter: " '"
+switches:
+  - name: ascii_mode
+    reset: 0
+translator:
+  contextual_suggestions: false
+  dictionary: suiyi
+  enable_completion: true
+  enable_encoder: false
+  enable_sentence: true
+  enable_user_dict: false
+  encode_commit_history: false
+  max_homophones: 8
+  prism: suiyi

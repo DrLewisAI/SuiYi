@@ -1,0 +1,248 @@
+name: SuiYi
+options:
+  deploymentTarget:
+    iOS: '18.0'
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+  xcodeVersion: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    SUPPORTS_MACCATALYST: NO
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 43
+    MARKETING_VERSION: '1.5.2'
+    SUIYI_ID: org.suiyi.community
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+targets:
+  SuiYi:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: RimeKit
+      - path: Shared
+        excludes: ["*.entitlements"]
+      # iOS reads the same signed resources as the embedded keyboard.
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SUIYI_RIME SUIYI_COMMUNITY"
+        SWIFT_OBJC_BRIDGING_HEADER: Keyboard/SuiYiPhoneBridge.h
+        SYSTEM_HEADER_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/RimeMobile/include"'
+        LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/RimeMobile/lib/$(PLATFORM_NAME)"'
+        OTHER_LDFLAGS: "$(inherited) -lrime -lboost_filesystem -lglog -lleveldb -lmarisa -lopencc -lyaml-cpp -liconv"
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SUIYI_RIME_MOBILE=1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUIYI_ID)
+        CODE_SIGN_ENTITLEMENTS: Shared/SuiYi.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: 随译社区版社区版
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+    dependencies:
+      - target: SuiYiKeyboard
+        embed: true
+  SuiYiKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard
+      - path: Vendor/RimeMobile/PhoneRime
+        type: folder
+      - path: RimeKit
+      - path: Shared
+        excludes: ["*.entitlements", "PatternSettings.swift", "PilotSettings.swift"]
+      - path: Resources
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 随译社区版
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: zh-Hans
+            RequestsOpenAccess: true
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SUIYI_RIME SUIYI_COMMUNITY"
+        SWIFT_OBJC_BRIDGING_HEADER: Keyboard/SuiYiPhoneBridge.h
+        SYSTEM_HEADER_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/RimeMobile/include"'
+        LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/RimeMobile/lib/$(PLATFORM_NAME)"'
+        OTHER_LDFLAGS: "$(inherited) -lrime -lboost_filesystem -lglog -lleveldb -lmarisa -lopencc -lyaml-cpp -liconv"
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SUIYI_RIME_MOBILE=1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUIYI_ID).keyboard
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Shared/SuiYi.entitlements
+  SuiYiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: SuiYi
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUIYI_ID).tests
+  SuiYiMac:
+    type: application
+    platform: macOS
+    deploymentTarget: '15.0'
+    info:
+      path: Mac/Info.plist
+      properties:
+        CFBundleDisplayName: 随译社区版
+        CFBundleIconFile: SuiYi.icns
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+    dependencies:
+      - framework: Vendor/Librime/lib/librime.1.dylib
+        embed: true
+        codeSign: true
+      - framework: Vendor/Librime/lib/librime-octagram.dylib
+        embed: true
+        codeSign: true
+    sources:
+      - path: RimeKit
+      - path: Vendor/Librime/licenses
+        type: folder
+      - path: CommunityGuide.html
+        buildPhase: resources
+      - path: Mac
+      - path: Keyboard/PhoneSegments.bin
+        buildPhase: resources
+      - path: Shared
+        excludes: ['*.entitlements']
+      - path: Resources
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SUIYI_RIME SUIYI_COMMUNITY"
+        SWIFT_OBJC_BRIDGING_HEADER: RimeKit/SuiYiRime.h
+        SYSTEM_HEADER_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/Librime/include"'
+        LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/Librime/lib"'
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUIYI_ID).mac
+        CURRENT_PROJECT_VERSION: 36
+        MARKETING_VERSION: '1.2.0'
+        PRODUCT_NAME: 随译社区版
+        PRODUCT_MODULE_NAME: SuiYiMac
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        COMBINE_HIDPI_IMAGES: YES
+  SuiYiInput:
+    type: application
+    platform: macOS
+    deploymentTarget: '15.0'
+    info:
+      path: IME/Info.plist
+      properties:
+        CFBundleDisplayName: 随译社区版
+        CFBundleName: 随译社区版
+        CFBundleIconFile: SuiYi.icns
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSBackgroundOnly: true
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        InputMethodConnectionName: $(PRODUCT_BUNDLE_IDENTIFIER)_Connection
+        InputMethodServerControllerClass: SuiYiInputController
+        InputMethodServerDelegateClass: SuiYiInputController
+        tsInputMethodCharacterRepertoireKey: [Hans, Latn]
+        tsInputMethodIconFileKey: SuiYiMenu.tiff
+        TISInputSourceID: org.suiyi.inputmethod.SuiYiCommunity
+        TISIntendedLanguage: zh-Hans
+        ComponentInputModeDict:
+          tsInputModeListKey:
+            org.suiyi.inputmethod.SuiYiCommunity.pinyin:
+              TISInputSourceID: org.suiyi.inputmethod.SuiYiCommunity.pinyin
+              TISIntendedLanguage: zh-Hans
+              tsInputModeAlternateMenuIconFileKey: SuiYiMenu.tiff
+              tsInputModeDefaultStateKey: true
+              tsInputModeIsVisibleKey: true
+              tsInputModeMenuIconFileKey: SuiYiMenu.tiff
+              tsInputModePaletteIconFileKey: SuiYiMenu.tiff
+              tsInputModePrimaryInScriptKey: true
+              tsInputModeScriptKey: smSimpChinese
+          tsVisibleInputModeOrderedArrayKey: [org.suiyi.inputmethod.SuiYiCommunity.pinyin]
+    dependencies:
+      - framework: Vendor/Librime/lib/librime.1.dylib
+        embed: true
+        codeSign: true
+      - framework: Vendor/Librime/lib/librime-octagram.dylib
+        embed: true
+        codeSign: true
+    sources:
+      - path: RimeKit
+      - path: Vendor/Librime/licenses
+        type: folder
+      - path: CoreRime
+        type: folder
+      - path: IME
+      - path: Keyboard/PhoneSegments.bin
+        buildPhase: resources
+      - path: Shared
+        excludes: ['*.entitlements', 'KeyRows.swift', 'KeyboardView.swift', 'PatternSettings.swift', 'PilotSettings.swift']
+      - path: Resources
+      - path: Mac/SuiYi.icns
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SUIYI_RIME SUIYI_COMMUNITY"
+        SWIFT_OBJC_BRIDGING_HEADER: RimeKit/SuiYiRime.h
+        SYSTEM_HEADER_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/Librime/include"'
+        LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/Vendor/Librime/lib"'
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        PRODUCT_BUNDLE_IDENTIFIER: org.suiyi.inputmethod.SuiYiCommunity
+        CURRENT_PROJECT_VERSION: 38
+        MARKETING_VERSION: '1.2.2'
+        PRODUCT_NAME: SuiYiCommunityInput
+        PRODUCT_MODULE_NAME: SuiYiInput
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        COMBINE_HIDPI_IMAGES: NO
+schemes:
+  SuiYiInput:
+    build:
+      targets:
+        SuiYiInput: all
+    run:
+      config: Release
+  SuiYiMac:
+    build:
+      targets:
+        SuiYiMac: all
+    run:
+      config: Debug
+  SuiYi:
+    build:
+      targets:
+        SuiYi: all
+        SuiYiTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: SuiYiTests
+      gatherCoverageData: false

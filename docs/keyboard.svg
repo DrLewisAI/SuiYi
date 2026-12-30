@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="434" viewBox="0 0 1120 434" role="img" aria-labelledby="title desc">
+  <title id="title">随译中译英操作示意</title>
+  <desc id="desc">中文原文为这批货最早周五发，不保证周一到。英文候选保留了最早发货日和不能保证到货的限制。用户可换个说法或按空格填入。</desc>
+  <defs>
+    <linearGradient id="wash" x2="100%" y2="100%"><stop stop-color="#e3f4ec"/><stop offset="1" stop-color="#f2f8df"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="145%"><feDropShadow dx="0" dy="9" stdDeviation="11" flood-color="#004b3c" flood-opacity=".10"/></filter>
+  </defs>
+  <rect width="1120" height="434" rx="24" fill="url(#wash)"/>
+  <g transform="translate(52 36)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#133832">
+    <g filter="url(#shadow)"><rect width="1016" height="362" rx="21" fill="#fff" stroke="#bed8ce"/></g>
+    <text x="33" y="49" font-size="18" font-weight="550" fill="#42665e">中文</text>
+    <rect x="105" y="19" width="86" height="43" rx="11" fill="#00695c"/><text x="128" y="47" font-size="20" font-weight="650" fill="#ffffff">翻译</text>
+    <text x="219" y="47" font-size="18" font-weight="550" fill="#42665e">⇧ 空格</text>
+    <text x="818" y="47" font-size="18" font-weight="550" fill="#42665e">随译  /  外贸示例</text>
+    <path stroke="#deeae4" d="M30 80h956"/>
+    <text x="34" y="132" font-size="18" font-weight="550" fill="#42665e">原文</text>
+    <text x="116" y="133" font-weight="500" font-size="28">这批货最早周五发，不保证周一到。</text>
+    <rect x="27" y="163" width="962" height="110" rx="14" fill="#e4f5ef"/>
+    <text x="46" y="225" font-size="21" font-weight="650" fill="#00695c">EN</text>
+    <text x="115" y="207" font-size="29" font-weight="580" fill="#153731">We can ship this batch on Friday at the earliest,</text>
+    <text x="115" y="245" font-size="29" font-weight="580" fill="#153731">but we can’t guarantee it’ll arrive by Monday.</text>
+    <circle cx="951" cy="218" r="14" fill="#08725e"/><path d="m944 218 5 5 9-11" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="33" y="327" font-size="18" font-weight="550" fill="#42665e">按需</text>
+    <path d="M130 317a10 10 0 0 1 17-6l3 3m0-7v7h-7m7 6a10 10 0 0 1-17 6l-3-3m0 7v-7h7" stroke="#00695c" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="166" y="326" font-size="21" font-weight="650" fill="#00695c">换个说法</text>
+    <path d="m311 311-7 7 7 7m91-14 7 7-7 7" fill="none" stroke="#377063" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="336" y="325" font-size="18" font-weight="550" fill="#42665e">2 / 3</text>
+    <text x="734" y="326" font-size="21" font-weight="650" fill="#00695c">复制译文</text>
+    <rect x="853" y="296" width="133" height="45" rx="11" fill="#00695c"/><text x="880" y="325" font-size="20" font-weight="650" fill="#ffffff">空格填入</text>
+  </g>
+</svg>

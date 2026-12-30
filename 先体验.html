@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>随译 · 哪句像你会说的话？</title>
+<style>
+:root{--paper:#f8f8f3;--ink:#173533;--muted:#516a66;--fine:#d4dfda;--accent:#006759;--wash:#e2f3ec;--accent2:#114e43}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1140px;padding:0 38px;margin:auto}button{font:inherit;cursor:pointer;border:0;border-radius:9px;background:none;color:inherit;padding:9px 13px;touch-action:manipulation}
+button:hover{background:#172c2b0c}button:focus-visible,textarea:focus-visible{outline:3px solid #da9325;outline-offset:3px}button:disabled{opacity:.34;cursor:default}
+header,.line,.brand,.buttons,footer{display:flex;align-items:center;justify-content:space-between}header{height:80px;border-bottom:1px solid var(--fine);margin-bottom:47px}
+.brand{font-weight:670;gap:10px;letter-spacing:.05em;font-size:20px}.brand b{display:grid;place-items:center;background:var(--accent);color:white;border-radius:8px;width:35px;height:35px;font:700 21px 'Songti SC',serif}
+small,.note{font-size:13px;color:var(--muted)}.note{max-width:440px}
+h1,h2,p{margin:0}h1{font:700 clamp(36px,4.4vw,55px)/1.28 'Songti SC','STSong',serif;letter-spacing:.02em}
+.lead{margin:10px 0 28px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:233px minmax(0,1fr);gap:36px}
+aside{padding:0}aside h2{font-weight:500;font-size:13px;color:var(--muted);margin:3px 0 11px}
+#cases{display:grid;gap:5px}#cases button{display:flex;text-align:left;align-items:center;gap:13px;padding:13px 12px}
+#cases i{font:13px Menlo,monospace;color:var(--muted)}
+#cases b{display:block;font-size:17px;font-weight:550}
+#cases button[aria-pressed=true]{background:var(--accent);color:white}
+#cases button[aria-pressed=true] small,#cases button[aria-pressed=true] i{color:#ecffef}
+.look{margin-top:25px;border-top:1px solid var(--fine);padding-top:19px}#colors{display:flex;gap:3px;flex-wrap:wrap}#colors button{padding:5px}
+#colors span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-weight:700;color:white;font-size:15px}
+section{min-width:0}
+.editor{padding:23px 26px;border-radius:18px;background:#fff;border:1px solid var(--fine);box-shadow:0 8px 28px #163c3010}
+.entry{font-size:18px;line-height:1.55;padding:10px 0 18px;min-height:64px}
+.proof{color:var(--accent);text-align:right}
+.box{background:var(--wash);padding:18px 20px;border-radius:12px}
+#english{color:var(--accent2);font:500 clamp(22px,2.2vw,29px)/1.34 'Georgia','Palatino',serif;min-height:100px;letter-spacing:-.02em}
+#pos{color:var(--accent);font:13px Menlo,monospace;white-space:nowrap}
+.arrows{display:flex;align-items:center;gap:5px}.arrows button{font-size:24px;line-height:1;padding:8px 12px}
+#change{font-weight:600;color:var(--accent);padding-left:0}.primary{background:var(--accent);color:white;font-weight:550;white-space:nowrap}.primary:hover{background:var(--accent2)}
+.box .line{margin-top:10px;gap:8px;flex-wrap:wrap}
+.feedback{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:11px;font-size:14px}
+.feedback button{padding:7px 10px;border:1px solid var(--fine)}.feedback button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent)}
+.field{padding:18px 3px 0}.field small{display:block}.out{background:#fff;border:1px solid var(--fine);border-radius:12px;padding:15px 19px;margin-top:6px}
+#draft{font-size:18px;line-height:1.45;overflow-wrap:anywhere;min-height:48px;white-space:pre-wrap}#draft:empty:before{color:#7c8e89;content:"点「填入」试试。这里不会发送消息。";font-size:15px}
+#emoji{display:flex;flex-wrap:wrap;gap:3px}#emoji button{font-size:21px;padding:4px 6px}
+#clear{font-size:14px;color:var(--muted);white-space:nowrap}#state{font-size:13px;color:var(--accent)}
+footer{gap:20px;padding:22px 0;margin-top:32px;border-top:1px solid var(--fine)}
+#result{resize:none;width:100%;padding:13px;font:inherit;border:1px solid var(--fine);border-radius:9px;background:white;color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:760px){main{padding:0 16px}header{height:54px;margin-bottom:19px}.brand{font-size:16px}.brand b{width:28px;height:28px;font-size:17px}header small{font-size:11px}h1{font-size:31px}.lead{font-size:14px;margin:5px 0 15px}
+.layout{display:block}aside{display:flex;flex-direction:column}aside h2{display:none}#cases{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#cases button{padding:10px 0;justify-content:center}#cases i,#cases small{display:none}#cases b{font-size:14px}.look{padding:0;border:0;margin:8px 0;display:flex;align-items:center;justify-content:space-between}.look h2{display:block;margin:0}
+#colors{gap:1px}#colors span{height:20px;width:20px}.editor{padding:14px}.entry{font-size:16px;min-height:48px;padding:7px 0 12px}.box{padding:15px 13px}.proof{font-size:11px}#english{min-height:95px;font-size:21px}.box .line{gap:4px}#change{font-size:14px;padding:7px 3px}.primary{font-size:14px;padding:10px 13px}.arrows{gap:2px}.arrows button{padding:8px 9px}.feedback{gap:4px}.feedback small{display:none}.feedback button{font-size:13px;padding:7px 9px}.field{padding:14px 0 0}.out{padding:12px}#emoji{gap:0}#emoji button{font-size:20px;padding:5px}footer{display:block;margin-top:15px}footer button{margin-top:14px;width:100%}#state{max-width:58%}}
+</style></head><body>
+<main>
+<header><div class="brand"><b>译</b>随译</div><small>社区体验 / 离线样例 · 无需登录</small></header>
+<h1>哪一句，像你会说的话？</h1>
+<p class="lead">挑一个场景，换个说法，再填入模拟草稿。这里只展示预置样例，不调用 AI，也不安装系统输入法。</p>
+<div class="layout">
+<aside>
+<h2>选择沟通场景</h2><div id="cases"></div>
+<div class="look"><h2>试试皮肤配色</h2><div id="colors"></div></div>
+</aside>
+<section>
+<div class="editor">
+<div class="line"><small>中文原文</small><small class="proof" id="origin"></small></div>
+<p class="entry" id="chinese"></p>
+<div class="box"><div id="english" aria-live="polite" lang="en"></div>
+<div class="line"><button id="change">↻ 换个说法</button>
+<div class="arrows"><button id="prev" aria-label="上一版">‹</button><span id="pos"></span><button id="next" aria-label="下一版">›</button></div>
+<button id="fill" class="primary">填入 ↓</button></div></div>
+<div class="feedback"><small>这版英文</small><button data-rate="自然">很自然</button><button data-rate="生硬">有点生硬</button><button data-rate="意思变了">意思变了</button><button data-rate="不确定">不确定</button></div>
+</div>
+<div class="field">
+<div class="line"><small>模拟输入框</small><span id="state" role="status"></span></div>
+<div class="out"><div id="draft" role="status"></div><div class="line"><div id="emoji"></div><button id="clear">清空</button></div></div>
+</div>
+</section>
+</div>
+<footer>
+<div class="note" id="score">反馈只保留在当前页面。点下面的按钮可预览版本编号和评价，再自行分享。</div>
+<button id="prepare" class="primary">查看我的反馈 ↗</button>
+</footer>
+<div id="feedbackBox" hidden><textarea id="result" rows="8" aria-label="只含样例编号和评分的报告" readonly></textarea><div class="line"><small id="notice">只包含场景、样例版本和评价。不会自动上传。</small><button id="copy" class="primary">复制反馈</button></div></div>
+</main>
+<script>
+"use strict";
+const stories=[
+ ["外贸业务","报价与交期","这份报价不含运费，300 件起订。交期还要再确认。",[
+ "Shipping isn’t included in this quote. The minimum order is 300 units, and we still need to confirm the lead time.",
+ "This quote excludes shipping. Our minimum order is 300 units. Lead time is still to be confirmed.",
+ "The quote is for a minimum of 300 units, excluding shipping. We’ll need to double-check the lead time."]],
+ ["跨境客服","退货与退款","我们已经收到退货申请，核实后再给你答复。",[
+ "We’ve received your return request. We’ll get back to you once we’ve checked the details.",
+ "Thanks for your return request. We’ll review it and get back to you.",
+ "Your return request is in. We’ll be in touch after we’ve looked it over."]],
+ ["海外社媒","日常吐槽","本来只想改个标题，结果把整篇文章都重写了！",[
+ "I only meant to change the title, and I ended up rewriting the whole article!",
+ "Went in to tweak the headline. Somehow walked out with a brand-new article!"]],
+ ["日常沟通","朋友约时间","周末要是没下雨，我们就去海边走走吧。",[
+ "If it doesn’t rain this weekend, let’s go for a walk by the sea.",
+ "How about a walk along the beach this weekend if it stays dry?",
+ "Let’s take a walk by the water this weekend, weather permitting."]]];
+const themes=[["青瓷","#006759","#e2f3ec","#114e43"],["海盐","#165aa4","#e6f0ff","#103d72"],["暮紫","#6744a4","#f1ebfc","#492775"],["莓果","#aa2855","#faeaf1","#7e1641"],["日落","#a0461a","#fff0db","#662708"],["石墨","#455366","#eceff3","#303e4e"]];
+const $=i=>document.getElementById(i);
+const pick=(tag,fn)=>{const b=document.createElement("button");b.textContent=tag;b.onclick=fn;return b};
+let n=0,k=0;
+const states=stories.map(t=>({v:0,rate:[],draft:"",used:null}));
+function tone(id){
+ k=id;const a=themes[id];["--accent","--wash","--accent2"].forEach((p,j)=>document.documentElement.style.setProperty(p,a[j+1]));
+ [...$("colors").children].forEach((c,i)=>{c.firstChild.textContent=i===id?"✓":"";c.setAttribute("aria-pressed",id===i)})
+}
+themes.forEach((a,i)=>{const b=pick("",()=>tone(i));b.title=a[0];b.setAttribute("aria-label",a[0]);const s=document.createElement("span");s.style.background=a[1];b.append(s);$("colors").append(b)});
+stories.forEach((t,i)=>{const b=pick("",()=>{n=i;paint()});const j=document.createElement("i");j.textContent="0"+(i+1);const w=document.createElement("div");const a=document.createElement("b"),d=document.createElement("small");a.textContent=t[0];d.textContent=t[1];w.append(a,d);b.append(j,w);$("cases").append(b)});
+function paint(){
+ const t=stories[n],s=states[n];$("origin").textContent=n===2?"Mac Helium 实测原句":"人工示例";
+ $("chinese").textContent=t[2];$("english").textContent=t[3][s.v];$("pos").textContent=(s.v+1)+" / "+t[3].length;
+ $("prev").disabled=s.v===0;$("next").disabled=s.v+1===t[3].length;
+ [...$("cases").children].forEach((c,i)=>c.setAttribute("aria-pressed",n===i));
+ document.querySelectorAll("[data-rate]").forEach(c=>c.setAttribute("aria-pressed",s.rate[s.v]===c.dataset.rate));
+ $("draft").textContent=s.draft;$("state").textContent=s.used==null?"":("已填入第 "+(s.used+1)+" 版");$("feedbackBox").hidden=true;
+ const total=states.reduce((v,s)=>v+s.rate.filter(Boolean).length,0);
+ $("score").textContent="已评价 "+total+" 版。选择和评价仅保留在当前页面，刷新后清除。可先查看再自行分享。";
+}
+$("prev").onclick=()=>{if(states[n].v>0)states[n].v--;paint()};
+$("next").onclick=()=>{if(states[n].v+1<stories[n][3].length)states[n].v++;paint()};
+$("change").onclick=()=>{states[n].v=(states[n].v+1)%stories[n][3].length;paint()};
+$("fill").onclick=()=>{const s=states[n];s.draft=stories[n][3][s.v];s.used=s.v;paint()};
+$("clear").onclick=()=>{states[n].draft="";states[n].used=null;paint()};
+for(const e of ["🤝","📦","😂","🔥","❤️","👍","🙏"]){$("emoji").append(pick(e,()=>{if(states[n].draft.length<350)states[n].draft+=e;paint()}))}
+document.querySelectorAll("[data-rate]").forEach(c=>c.onclick=()=>{const s=states[n];s.rate[s.v]=s.rate[s.v]===c.dataset.rate?null:c.dataset.rate;paint()});
+$("prepare").onclick=()=>{const text=["随译 · 样例反馈","试用配色　"+themes[k][0]];
+states.forEach((s,i)=>{if(s.used!==null||s.rate.some(Boolean))text.push(stories[i][0]+"　"+(s.used===null?"未填入":"选了第 "+(s.used+1)+" 版")+"　"+s.rate.map((r,j)=>r?("第 "+(j+1)+" 版 "+r):"").filter(Boolean).join("，"))});
+$("result").value=text.join("\n");$("feedbackBox").hidden=false;$("notice").textContent="请先检查。没有自动上传。";$("feedbackBox").scrollIntoView({block:"nearest"})};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("result").value);$("notice").textContent="已复制，请自行分享。"}catch(e){$("result").select();$("notice").textContent="已选中，可手动复制。"}};
+tone(0);paint();
+</script>
+</body></html>

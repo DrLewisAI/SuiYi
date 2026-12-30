@@ -1,0 +1,16 @@
+__build_info:
+  rime_version: 1.19.0
+  timestamps:
+    default: 1798602609
+    default.custom: 0
+config_version: 1.0
+menu:
+  page_size: 5
+schema_list:
+  - schema: suiyi
+switcher:
+  fold_options: true
+  hotkeys:
+    []
+  save_options:
+    []

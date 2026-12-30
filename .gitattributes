@@ -1,0 +1,6 @@
+*.bin binary
+*.gram binary
+*.tiff binary
+*.icns binary
+*.png binary
+*.command text eol=lf

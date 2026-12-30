@@ -1,0 +1,77 @@
+[
+  {
+    "origin": "Packages/RimeKit/Sources/C/rime_api.h",
+    "dest": "include/rime_api.h",
+    "sha256": "d470288c1699a8ddb5076a8e85cf3fc38f3bd3a6bc0b41ec93faf71e0e375045"
+  },
+  {
+    "origin": "Frameworks/boost_filesystem.xcframework/ios-arm64/libboost_filesystem.a",
+    "dest": "lib/iphoneos/libboost_filesystem.a",
+    "sha256": "221fa48c2447e776de4fca1ce09fa519ff6ce08d17fb33b1a2023f0aecfe257d"
+  },
+  {
+    "origin": "Frameworks/libglog.xcframework/ios-arm64/libglog.a",
+    "dest": "lib/iphoneos/libglog.a",
+    "sha256": "4763b87832b367aa3747adad7d0607f0a8c388f6342652e6d602cfc6669abbe4"
+  },
+  {
+    "origin": "Frameworks/libleveldb.xcframework/ios-arm64/libleveldb.a",
+    "dest": "lib/iphoneos/libleveldb.a",
+    "sha256": "004e571fcce5709fb5137f895e63f3a7dc75e31d2de18a8549043c406de0d74b"
+  },
+  {
+    "origin": "Frameworks/libmarisa.xcframework/ios-arm64/libmarisa.a",
+    "dest": "lib/iphoneos/libmarisa.a",
+    "sha256": "fa4904bd416adb44205ca6814505226426677808d0512c2e7e6c5523bccb8ef0"
+  },
+  {
+    "origin": "Frameworks/libopencc.xcframework/ios-arm64/libopencc.a",
+    "dest": "lib/iphoneos/libopencc.a",
+    "sha256": "e3373ff2dae187d5c952ef53d9084acaee2730d7a523251d57ad62e21935de00"
+  },
+  {
+    "origin": "Frameworks/librime.xcframework/ios-arm64/librime.a",
+    "dest": "lib/iphoneos/librime.a",
+    "sha256": "9196149033c2595addfc7c78e906dc6451e03621b782d18676134d1c446ebe29"
+  },
+  {
+    "origin": "Frameworks/libyaml-cpp.xcframework/ios-arm64/libyaml-cpp.a",
+    "dest": "lib/iphoneos/libyaml-cpp.a",
+    "sha256": "93208b446f3048e7a6a5ed98a9eb9e58c44a0d55eb7690380035c6acc1a886f9"
+  },
+  {
+    "origin": "Frameworks/boost_filesystem.xcframework/ios-arm64_x86_64-simulator/libboost_filesystem.a",
+    "dest": "lib/iphonesimulator/libboost_filesystem.a",
+    "sha256": "f9d418c95c6d39336c81094204bc20f1f3aaf5eb427c9ccb98223560b339f3f0"
+  },
+  {
+    "origin": "Frameworks/libglog.xcframework/ios-arm64_x86_64-simulator/libglog_simulator.a",
+    "dest": "lib/iphonesimulator/libglog.a",
+    "sha256": "4da2e6aa67876401317792002d5cc9860447f86ceb7bac3148b36df713cb6713"
+  },
+  {
+    "origin": "Frameworks/libleveldb.xcframework/ios-arm64_x86_64-simulator/libleveldb_simulator.a",
+    "dest": "lib/iphonesimulator/libleveldb.a",
+    "sha256": "9674e387b621a45372a89a998ebd9b17bd07ef15e8ae7d66dca8962eccbf6aa5"
+  },
+  {
+    "origin": "Frameworks/libmarisa.xcframework/ios-arm64_x86_64-simulator/libmarisa_simulator.a",
+    "dest": "lib/iphonesimulator/libmarisa.a",
+    "sha256": "f1953ed71f58c03ac3c9173193879fb7c1fd3866ed98bc24cd6693aa0d8eb6a0"
+  },
+  {
+    "origin": "Frameworks/libopencc.xcframework/ios-arm64_x86_64-simulator/libopencc_simulator.a",
+    "dest": "lib/iphonesimulator/libopencc.a",
+    "sha256": "3897412fbe5a85b865ecd7a29f6d6836e7889b000ef82c11ded99a0a59133280"
+  },
+  {
+    "origin": "Frameworks/librime.xcframework/ios-arm64_x86_64-simulator/librime_simulator.a",
+    "dest": "lib/iphonesimulator/librime.a",
+    "sha256": "669ea326c71815c7a60d2e35247c0a2db797c1e0543965ecd352f95b403fa5c1"
+  },
+  {
+    "origin": "Frameworks/libyaml-cpp.xcframework/ios-arm64_x86_64-simulator/libyaml-cpp_simulator.a",
+    "dest": "lib/iphonesimulator/libyaml-cpp.a",
+    "sha256": "807455361fc945a284b63317ec47bc139629c893cd19eaf5620b1e9f931253b1"
+  }
+]
