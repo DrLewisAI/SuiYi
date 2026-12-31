@@ -4,12 +4,14 @@
 
 # 随译 · SuiYi
 
+**简体中文** | [English](README_EN.md)
+
 **跨越语言，直接聊出母语人味。**
 
 面向 **TikTok、X、YouTube、Reddit、Instagram、Facebook** 评论、发帖与私聊的跨语言输入法<br>
 **即时交流 · 准确有人味 · 开源免费 · 隐私自己掌控**
 
-[**▶ 在线演示官网（中文）**](https://a632057588.github.io/SuiYi/) · [**Live Demo (English)**](https://a632057588.github.io/SuiYi/?lang=en) · [**关注作者 X (@DrLewisAI)**](https://x.com/DrLewisAI) · [**Releases 下载**](https://github.com/a632057588/SuiYi/releases) · [**MIT License**](LICENSE)
+[**▶ 在线演示官网（中文）**](https://drlewisai.github.io/SuiYi/) · [**Live Demo (English)**](https://drlewisai.github.io/SuiYi/?lang=en) · [**关注作者 X (@DrLewisAI)**](https://x.com/DrLewisAI) · [**Releases 下载**](https://github.com/DrLewisAI/SuiYi/releases) · [**MIT License**](LICENSE)
 
 </div>
 
@@ -18,12 +20,12 @@
 > 打平时说的大白话，先预览、不满意就换个说法——什么时候发送，始终由你决定。
 
 <p align="center">
-  <a href="https://a632057588.github.io/SuiYi/">
+  <a href="https://drlewisai.github.io/SuiYi/">
     <img src="docs/media/poster-main.jpg" alt="随译 · SuiYi 手机端交互预览：打「太牛了！这是咋弄的呀？好厉害哦」，Helium 直接生成地道英语表达" width="900">
   </a>
 </p>
 <p align="center">
-  <sub>点击预览图前往 <a href="https://a632057588.github.io/SuiYi/">中文在线演示官网</a>（或 <a href="https://a632057588.github.io/SuiYi/?lang=en">English Live Demo</a>），直接观看 5 组手机与桌面实录视频、点选体验「人味一句试看」</sub>
+  <sub>点击预览图前往 <a href="https://drlewisai.github.io/SuiYi/">中文在线演示官网</a>（或 <a href="https://drlewisai.github.io/SuiYi/?lang=en">English Live Demo</a>），直接观看 5 组手机与桌面实录视频、点选体验「人味一句试看」</sub>
 </p>
 
 ---
@@ -56,7 +58,7 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 | **个人密钥只留在你手里**：密钥仅存本机系统钥匙串（Mac / iPhone）、凭据管理器（Windows）或 Keystore（安卓），随时可分项清空。 | **绝不捆绑账号或偷偷切付费**：不含共享额度，不替你登录账号；Mac 本机订阅任务失败也不会自动回退到付费 API。 |
 | **MIT 开源免费，版本边界透明**：自写代码 MIT 开源可查，正式版、测试版、自签状态与未测项目全部如实标注。 | **绝不回避安全限制**：社区构建未经商店公证，敏感场景（密码框、支付信息、真实客户机密）请勿使用联网翻译。 |
 
-> 完整的数据流向、本地目录与一键清理说明见 [隐私与数据说明](PRIVACY.md)。Mac 还可按 [本机订阅接入说明](LOCAL_EDITORS.md) 使用已登录的 Antigravity 订阅工具（Codex、Claude Code 目前仅预留接口）；Windows / 安卓测试版采用轻量拼音词库，详见 [测试版源码、隐私与依赖](https://github.com/a632057588/SuiYi/tree/ports-v0.1.0-beta.1/Ports)。
+> 完整的数据流向、本地目录与一键清理说明见 [隐私与数据说明](PRIVACY.md)。Mac 还可按 [本机订阅接入说明](LOCAL_EDITORS.md) 使用已登录的 Antigravity 订阅工具（Codex、Claude Code 目前仅预留接口）；Windows / 安卓测试版采用轻量拼音词库，详见 [测试版源码、隐私与依赖](https://github.com/DrLewisAI/SuiYi/tree/ports-v0.1.0-beta.1/Ports)。
 
 ---
 
@@ -64,14 +66,14 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 
 | 平台 | 当前状态 | 直接下载 | 上手与说明 |
 | --- | --- | --- | --- |
-| **macOS**（Apple 芯片 / Intel，macOS 15+） | **1.3.2 正式版** | [**下载 Mac · DMG**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | [Mac 快速开始](#mac-快速开始) · [版本说明](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.2) |
-| **Windows**（x64，建议可还原 Win 11 试用） | **0.1.0 Beta 1 测试版** | [**下载 Windows · EXE**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows 测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/a632057588/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
-| **Android**（Android 8+，ARM64 / x86_64） | **0.1.0 Beta 1 测试版** | [**下载安卓 · APK**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | [安卓测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/a632057588/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **macOS**（Apple 芯片 / Intel，macOS 15+） | **1.3.2 正式版** | [**下载 Mac · DMG**](https://github.com/DrLewisAI/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | [Mac 快速开始](#mac-快速开始) · [版本说明](https://github.com/DrLewisAI/SuiYi/releases/tag/mac-v1.3.2) |
+| **Windows**（x64，建议可还原 Win 11 试用） | **0.1.0 Beta 1 测试版** | [**下载 Windows · EXE**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows 测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **Android**（Android 8+，ARM64 / x86_64） | **0.1.0 Beta 1 测试版** | [**下载安卓 · APK**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | [安卓测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
 | **iPhone**（iOS 18+） | **1.5.2 仅源码** | [Mac + Xcode 自签构建](#iphone-快速开始) | [iPhone 快速开始](#iphone-快速开始) |
 
 - **只打中文，无需注册。** Mac 可直接启用**苹果本机翻译**免费试译；需要 Helium / DeepSeek 网感改写，或在 Windows / 安卓上启用翻译，再[配置自己的 API 密钥](#翻译服务与-api-密钥)。
 - 下载上表对应设备的安装包即可，无需下载 Source code；可保留你原来的输入法。键盘能接收你用它输入的内容，请只启用信任的键盘，避开密码和真实客户资料。
-- **不想先装键盘？** 可直接在 [在线双语演示官网](https://a632057588.github.io/SuiYi/) 观看完整交互演示，或下载 [先体验.html](先体验.html) 用浏览器离线打开，零安装、零密钥体验「换个说法」与填入模拟草稿。
+- **不想先装键盘？** 可直接在 [在线双语演示官网](https://drlewisai.github.io/SuiYi/) 观看完整交互演示，或下载 [先体验.html](先体验.html) 用浏览器离线打开，零安装、零密钥体验「换个说法」与填入模拟草稿。
 
 ---
 
@@ -85,7 +87,7 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 2. **安装并启用**：在「管理输入法」点 **安装并启用**；系统询问时，核对名称是「随译社区版」后再确认。
 3. **试打一句**：在屏幕右上角输入法菜单选「随译社区版」，打开备忘录输入 `nihao` 按一次空格，看到「你好」就装好了。
 
-> **首次打不开？** Mac 社区版未经 Apple 公证。如果仅提示「无法验证开发者」，请先核对下载来源为 `a632057588/SuiYi` 官方 Releases；确认信任后，前往「系统设置 → 隐私与安全性」为随译点 **仍要打开**。若系统提示文件损坏或包含恶意软件，请立即停止安装。[查看 Apple 官方说明](https://support.apple.com/zh-cn/102445)
+> **首次打不开？** Mac 社区版未经 Apple 公证。如果仅提示「无法验证开发者」，请先核对下载来源为 `DrLewisAI/SuiYi` 官方 Releases；确认信任后，前往「系统设置 → 隐私与安全性」为随译点 **仍要打开**。若系统提示文件损坏或包含恶意软件，请立即停止安装。[查看 Apple 官方说明](https://support.apple.com/zh-cn/102445)
 >
 > **零密钥直接试翻译：** 打开随译（若停在管理页先点「完成」），进入「输入与翻译 → 翻译服务」，首选服务选 **苹果本机**，目标选 **英语**，点 **准备语言包** 下载后就能直接试译。需要 AI 网感改写时再[配置联网密钥](#翻译服务与-api-密钥)。
 
@@ -239,14 +241,14 @@ zsh BuildMac.command
 ## 关注作者与参与开源
 
 - **关注作者 X**：[**@DrLewisAI**](https://x.com/DrLewisAI) — 获取随译最新进展、功能讨论与日常交流
-- **在线演示**：[中文官网](https://a632057588.github.io/SuiYi/) · [English Live Demo](https://a632057588.github.io/SuiYi/?lang=en)
-- **问题反馈**：欢迎提交 [GitHub Issues](https://github.com/a632057588/SuiYi/issues)，请写明设备、版本、**虚构的试打例句**、预期与实际结果。**请勿提交真实聊天、客户资料、词库备份、订单或 API 密钥。**
+- **在线演示**：[中文官网](https://drlewisai.github.io/SuiYi/) · [English Live Demo](https://drlewisai.github.io/SuiYi/?lang=en)
+- **问题反馈**：欢迎提交 [GitHub Issues](https://github.com/DrLewisAI/SuiYi/issues)，请写明设备、版本、**虚构的试打例句**、预期与实际结果。**请勿提交真实聊天、客户资料、词库备份、订单或 API 密钥。**
 
 **项目文档**：[隐私说明](PRIVACY.md) · [构建与测试](TESTING.md) · [本机订阅接入](LOCAL_EDITORS.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md) · [第三方组件与署名](THIRD_PARTY.md) · [离线演示](先体验.html)
 
 > **About SuiYi (English)**: SuiYi is an open-source Pinyin and cross-language keyboard for macOS, Windows, Android, and iPhone — type naturally in your own language, preview and rephrase native-sounding replies, and stay in full control of your privacy and API keys.
 >
-> Explore the interactive bilingual showcase at **[a632057588.github.io/SuiYi/?lang=en](https://a632057588.github.io/SuiYi/?lang=en)** and follow the author on X at **[@DrLewisAI](https://x.com/DrLewisAI)**.
+> Explore the interactive bilingual showcase at **[drlewisai.github.io/SuiYi/?lang=en](https://drlewisai.github.io/SuiYi/?lang=en)** and follow the author on X at **[@DrLewisAI](https://x.com/DrLewisAI)**.
 
 ---
 
