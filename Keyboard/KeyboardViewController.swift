@@ -101,7 +101,8 @@ final class KeyboardViewController: UIInputViewController {
         model.commitPhone = { [weak self] in self?.finishEnglish($0, placed: $1) ?? false }
         let globe = GlobeButton(controller: self)
         let host = UIHostingController(rootView: KeyboardView(model:model,globe:needsInputModeSwitchKey ? AnyView(globe) : nil,
-            updateHeight: { [weak self] in self?.updateBoardHeight() }))
+            updateHeight: { [weak self] in self?.updateBoardHeight() },
+            dismissKeyboard: { [weak self] in self?.dismissKeyboard() }))
         host.safeAreaRegions = []
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false

@@ -16,6 +16,7 @@ struct Practice: View {
     @State private var calibration = false
     @State private var copied = false
     @State private var testingKeyboard = false
+    @State private var keyboardHidden = false
     @Environment(\.scenePhase) private var phase
     private var preview:String {
         guard composer.phoneLiveActive && composer.phoneSync else {return ""}
@@ -24,16 +25,37 @@ struct Practice: View {
     private var output:String {sample.display(preview)}
     private var idle:Bool { !composer.isDraft && composer.roman.isEmpty && sample.text.isEmpty }
 
+    /// The practice keyboard is embedded in this screen. Collapsing it hands
+    /// the space back to the writing area; reopening it keeps the composer
+    /// (and any unfinished spelling) because the model stays in this parent.
+    @ViewBuilder private var practiceKeyboard: some View {
+        if keyboardHidden {
+            Button { keyboardHidden = false } label: {
+                VStack(spacing:5) {
+                    Image(systemName:"keyboard").font(.system(size:22,weight:.medium))
+                    Text("点这里重新打开键盘").font(.system(size:14,weight:.medium))
+                }.foregroundStyle(Color.jade)
+                    .frame(maxWidth:.infinity,maxHeight:.infinity)
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain)
+                .accessibilityIdentifier("reopen-keyboard")
+        } else {
+            KeyboardView(model: composer, dismissKeyboard: { keyboardHidden = true })
+        }
+    }
+
     var body:some View {
         GeometryReader { geo in
             let short=geo.size.height<610
-            let keyboard=PhoneBoard.height(width:geo.size.width,short:short,translation:composer.isDraft)
+            let fullKeyboard=PhoneBoard.height(width:geo.size.width,short:short,translation:composer.isDraft)
+            let keyboard=keyboardHidden ? 52:fullKeyboard
             let room=geo.size.height-keyboard
             VStack(spacing:0) {
                 topBar(short:short).padding(.horizontal,18)
                     .frame(height:short ? 50:72)
                 VStack(spacing:room<390 ? 9:16) {
                     writingArea(small:room<355)
+                        .simultaneousGesture(TapGesture().onEnded { if keyboardHidden { keyboardHidden = false } })
                     if room>=335 && !composer.isDraft {
                         Button {calibration=true} label:{
                             TuningBanner(tuned:composer.thumbOffsets != nil,compact:room<430)
@@ -62,7 +84,7 @@ struct Practice: View {
                             .padding(.horizontal,4)
                     }
                 }.padding(.horizontal,18).padding(.bottom,room<355 ? 6:15)
-                KeyboardView(model:composer)
+                practiceKeyboard
                     .frame(height:keyboard)
                     .background(Color.board.ignoresSafeArea(edges:.bottom))
             }.frame(width:geo.size.width,height:geo.size.height)

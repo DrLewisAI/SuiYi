@@ -8,6 +8,9 @@ struct KeyboardView: View {
     var changePracticeMode: ((InputMode) -> Void)?
     #else
     var updateHeight: (() -> Void)?
+    /// Supplied by the keyboard extension (via UIInputViewController.dismissKeyboard)
+    /// and by the in-app practice screen (to collapse the embedded keyboard).
+    var dismissKeyboard: (() -> Void)? = nil
     private enum Page { case keys, words, emoji, translation }
     @State private var page:Page = .keys
     @State private var choosingService=false
@@ -170,7 +173,28 @@ struct KeyboardView: View {
                  .accessibilityLabel(step < 0 ? "左移光标" : "右移光标")
                  .accessibilityIdentifier(step < 0 ? "caret-left" : "caret-right")
             }
+            if dismissKeyboard != nil {
+                Divider().padding(.vertical,9).padding(.leading,2)
+                dismissKey
+            }
         }.padding(.leading,6).frame(maxWidth:.infinity,maxHeight:.infinity)
+    }
+
+    /// UIKit requires a custom keyboard to call dismissKeyboard() to hide
+    /// itself; it cannot resign the host field's responder directly.
+    private var dismissKey: some View {
+        Button {
+            model.phoneTouches.finishLetter()
+            dismissKeyboard?()
+        } label: {
+            Image(systemName:"keyboard.chevron.compact.down")
+                .font(.system(size:19,weight:.medium))
+                .foregroundStyle(Color.ink)
+                .frame(width:32).frame(maxHeight:.infinity).contentShape(Rectangle())
+        }
+        .accessibilityLabel("收起键盘")
+        .accessibilityHint("隐藏键盘，已输入的内容会保留")
+        .accessibilityIdentifier("dismiss-keyboard")
     }
 
     private var provider:some View {
@@ -413,6 +437,12 @@ struct KeyboardView: View {
                 Button { model.reset() } label: {
                     Image(systemName:"xmark.circle.fill").foregroundStyle(Color.mutedInk).frame(width:29,height:29)
                 }.accessibilityLabel("清空草稿")
+            }
+            #endif
+            #if os(iOS)
+            if dismissKeyboard != nil {
+                Divider().padding(.vertical, 7)
+                dismissKey
             }
             #endif
         }.padding(.horizontal, 10).background(Color.panel, in: .rect(cornerRadius: 9))

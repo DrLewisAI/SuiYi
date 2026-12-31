@@ -58,7 +58,7 @@ For a keyboard installed at the OS level, boundaries matter more than features. 
 | **Your API keys stay in your own hands**: Keys live strictly in OS Keychain (Mac / iPhone), Windows Credential Manager, or Android Keystore, and can be cleared individually whenever you want. | **Never bundles accounts or silently switches to paid APIs**: No shared quotas and no signing in for you; on Mac, if a local subscription tool fails, SuiYi will not silently fall back to a paid API. |
 | **MIT open source with candid release boundaries**: Original code is MIT-licensed and open to audit; stable builds, betas, self-signing status, and untested paths are all stated plainly. | **Never hides security trade-offs**: Community builds are not store-notarized. Never use online translation for passwords, payment details, or confidential client data. |
 
-> Full data flows, local directories, and one-click cleanup guides are in [Privacy & Data Policy](PRIVACY.md). On Mac, you can also connect an already signed-in Antigravity subscription tool via [Local Subscription Setup](LOCAL_EDITORS.md) (Codex and Claude Code currently have reserved interfaces only). The Windows and Android betas use a lightweight Pinyin lexicon — see [Beta Source, Privacy & Dependencies](https://github.com/DrLewisAI/SuiYi/tree/ports-v0.1.0-beta.1/Ports).
+> Full data flows, local directories, and one-click cleanup guides are in [Privacy & Data Policy](PRIVACY.md). On Mac, you can also connect an already signed-in Antigravity subscription tool via [Local Subscription Setup](LOCAL_EDITORS.md) (Codex and Claude Code currently have reserved interfaces only). The Windows and Android betas use a lightweight Pinyin lexicon — see [Beta Source, Privacy & Dependencies](https://github.com/DrLewisAI/SuiYi/tree/ports-v0.1.0-beta.2/Ports).
 
 ---
 
@@ -67,9 +67,9 @@ For a keyboard installed at the OS level, boundaries matter more than features. 
 | Platform | Current Status | Direct Download | Setup & Notes |
 | --- | --- | --- | --- |
 | **macOS** (Apple Silicon & Intel, macOS 15+) | **1.3.2 Stable** | [**Download Mac · DMG**](https://github.com/DrLewisAI/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | [macOS Quick Start](#macos-quick-start) · [Release Notes](https://github.com/DrLewisAI/SuiYi/releases/tag/mac-v1.3.2) |
-| **Windows** (x64, test on a restorable Win 11 PC) | **0.1.0 Beta 1** | [**Download Windows · EXE**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows Beta Notes](#advanced-setup-and-other-platforms) · [Beta Notes](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **Windows** (x64, 32 & 64-bit apps) | **0.1.0 Beta 2** | [**Download Windows · EXE**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.2/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows Beta Notes](#advanced-setup-and-other-platforms) · [Beta 2 Notes](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.2) |
 | **Android** (Android 8+, ARM64 / x86_64) | **0.1.0 Beta 1** | [**Download Android · APK**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | [Android Beta Notes](#advanced-setup-and-other-platforms) · [Beta Notes](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
-| **iPhone** (iOS 18+) | **1.5.2 Source only** | [Build with Mac + Xcode](#iphone-quick-start) | [iPhone Quick Start](#iphone-quick-start) |
+| **iPhone** (iOS 18+, Sogou-style layout + dismiss key) | **1.5.4 Source only** | [Build with Mac + Xcode](#iphone-quick-start) | [iPhone Quick Start](#iphone-quick-start) |
 
 - **Typing Chinese requires zero sign-up.** On Mac, you can also enable **Apple on-device translation** for free offline trials. When you want Helium / DeepSeek social-native rephrasing — or translation on Windows or Android — [add your own API key](#translation-services-and-api-keys).
 - Download only the installer for your device (no need for `Source code`), and keep your existing input methods installed. Any keyboard sees what you type through it — only enable keyboards you trust, and keep passwords and real client records out of online translation.
@@ -130,15 +130,22 @@ Need to configure an API key, import your personal lexicon, troubleshoot macOS, 
 </details>
 
 <details>
-<summary><strong>Windows 0.1.0 Beta 1: Install & Security Notice</strong></summary>
+<summary><strong>Windows 0.1.0 Beta 2: What’s New, Install & Security Notice</strong></summary>
 
-> **Beta notice**: Windows x64 only — best tested on a restorable Windows 11 PC. This `.exe` is **unsigned** (no trusted code-signing certificate) and has **not yet been verified on physical hardware** (cloud test typing used a separate package built from the same source). If Windows or your organization's policy blocks it, stop and leave your security protections enabled.
+> **Beta notice**: For Windows x64 with **32 & 64-bit app support** — best tested on a restorable Windows 11 environment. This `.exe` is **unsigned** (no trusted code-signing certificate). GitHub Actions CI (MSVC x64 & Win32) passed core/TSF tests, installer install, 64/32-bit COM registration, `--profile` self-checks, and uninstall on this exact build; manual checks covered Windows 10 (19044) with WPS Writer only (Word, Excel, PowerPoint, Chrome, WordPad, and Notepad were not re-tested after the final change; WPS Spreadsheets/Presentation translation, live online translation in 32-bit apps, Windows 11, and WeChat were not tested). If Windows or your organization's policy blocks it, stop and leave your security protections enabled.
 
-1. Double-click the downloaded `.exe` after confirming it came from official Releases, then follow the wizard (requires administrator approval).
-2. Open the Start Menu, search for **随译设置** (SuiYi Settings), and click **Enable SuiYi for current user** (`为当前用户启用随译`), then confirm.
-3. Open Notepad, press **Win + Space** to pick **随译社区版**, type `nihao`, and press `Space`. Seeing `你好` confirms it's active.
+**What’s new in Beta 2**:
+- **32-bit app support**: Adds `SuiYiIME32.dll` with 32-bit registry registration so 32-bit WPS, Notepad, and WordPad can load SuiYi, sharing the same lexicon, settings, and IME profile as 64-bit.
+- **Persistent Shift English mode**: After pressing `Shift` to switch to English in Word, PowerPoint, Chrome, etc., cursor movement no longer bounces you back to Chinese; switching to another IME and back still starts in Chinese.
+- **Chinese punctuation & equivalent number checks**: Supports Chinese punctuation (`（）《》“”……￥`) while keeping `3.5` and `12:30` half-width (`、` is on `\`). Number verification accepts equivalent forms (`1299 元` / `1,299 yuan`, `1 月 5 日` / `January 5`, `下午两点` / `2 p.m.`, `8 折` / `20% off`, durations, weekdays, and unit conversions) while still preserving IDs, URLs, emails, and `@` handles (heuristic — always review before sending).
+- **WPS candidate window positioning**: Uses recent click and cursor coordinates for apps that misreport or custom-draw the caret, preventing the candidate bar from sticking to stale positions or drifting outside the text box.
 
-Not listed under keyboards? Open **Settings → Time & Language → Language & Region**, make sure Simplified Chinese is added, then re-enable in **随译设置**. Switch back to another input method before uninstalling; to wipe stored keys as well, click **Remove Selected Key** (`移除所选密钥`) in **随译设置** first.
+**Install & try**:
+1. Double-click the downloaded `.exe` after confirming it came from official `DrLewisAI/SuiYi` Releases, then follow the wizard (requires administrator approval). **Keep the default install folder** — in testing, WPS blocks translator processes launched from temporary or ordinary folders.
+2. Open the Start Menu, search for **随译设置** (SuiYi Settings), click **Enable SuiYi for current user** (`为当前用户启用随译`), and confirm.
+3. Open a blank document, press **Win + Space** to pick **随译社区版**, type `nihao`, and press `Space`. Seeing `你好` confirms it's active.
+
+Not listed under keyboards? Open **Settings → Time & Language → Language & Region**, make sure Simplified Chinese is added, then re-enable in **随译设置**. Switch back to another input method before uninstalling; Windows uninstall does not delete keys stored in Credential Manager, so click **Remove Selected Key** (`移除所选密钥`) in **随译设置** first if you want them wiped. See the [Beta 2 Release Notes](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.2) for full verification boundaries and checksums.
 
 </details>
 
@@ -195,10 +202,10 @@ Available on Mac and iPhone, running 100% locally on your device:
 
 ### iPhone Quick Start
 
-SuiYi for iPhone **1.5.2** is currently **source-only** — build and self-sign it with a Mac and Xcode.
+SuiYi for iPhone **1.5.4** is currently **source-only** — build and self-sign it with a Mac and Xcode. Versions 1.5.3–1.5.4 add a **Sogou-style bottom row** (`符 / 123 / ， / Space / 中/英` plus a left-hand `Shift` key in Pinyin mode, keeping the exact Space key position) and a top-right **dismiss-keyboard** button that hides the keyboard without committing or losing unfinished drafts.
 
 <details>
-<summary><strong>Build & Enable iPhone 1.5.2 from Source</strong></summary>
+<summary><strong>Build & Enable iPhone 1.5.4 from Source</strong></summary>
 
 Requires iOS 18+, a Mac, Xcode, [uv](https://docs.astral.sh/uv/), and Python 3.10+. Read [Third-Party Dependencies](THIRD_PARTY.md) first, then run from the repository root:
 

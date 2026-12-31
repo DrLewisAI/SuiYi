@@ -58,7 +58,7 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 | **个人密钥只留在你手里**：密钥仅存本机系统钥匙串（Mac / iPhone）、凭据管理器（Windows）或 Keystore（安卓），随时可分项清空。 | **绝不捆绑账号或偷偷切付费**：不含共享额度，不替你登录账号；Mac 本机订阅任务失败也不会自动回退到付费 API。 |
 | **MIT 开源免费，版本边界透明**：自写代码 MIT 开源可查，正式版、测试版、自签状态与未测项目全部如实标注。 | **绝不回避安全限制**：社区构建未经商店公证，敏感场景（密码框、支付信息、真实客户机密）请勿使用联网翻译。 |
 
-> 完整的数据流向、本地目录与一键清理说明见 [隐私与数据说明](PRIVACY.md)。Mac 还可按 [本机订阅接入说明](LOCAL_EDITORS.md) 使用已登录的 Antigravity 订阅工具（Codex、Claude Code 目前仅预留接口）；Windows / 安卓测试版采用轻量拼音词库，详见 [测试版源码、隐私与依赖](https://github.com/DrLewisAI/SuiYi/tree/ports-v0.1.0-beta.1/Ports)。
+> 完整的数据流向、本地目录与一键清理说明见 [隐私与数据说明](PRIVACY.md)。Mac 还可按 [本机订阅接入说明](LOCAL_EDITORS.md) 使用已登录的 Antigravity 订阅工具（Codex、Claude Code 目前仅预留接口）；Windows / 安卓测试版采用轻量拼音词库，详见 [测试版源码、隐私与依赖](https://github.com/DrLewisAI/SuiYi/tree/ports-v0.1.0-beta.2/Ports)。
 
 ---
 
@@ -67,9 +67,9 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 | 平台 | 当前状态 | 直接下载 | 上手与说明 |
 | --- | --- | --- | --- |
 | **macOS**（Apple 芯片 / Intel，macOS 15+） | **1.3.2 正式版** | [**下载 Mac · DMG**](https://github.com/DrLewisAI/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | [Mac 快速开始](#mac-快速开始) · [版本说明](https://github.com/DrLewisAI/SuiYi/releases/tag/mac-v1.3.2) |
-| **Windows**（x64，建议可还原 Win 11 试用） | **0.1.0 Beta 1 测试版** | [**下载 Windows · EXE**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows 测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **Windows**（x64，支持 32/64 位应用） | **0.1.0 Beta 2 测试版** | [**下载 Windows · EXE**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.2/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows 测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.2) |
 | **Android**（Android 8+，ARM64 / x86_64） | **0.1.0 Beta 1 测试版** | [**下载安卓 · APK**](https://github.com/DrLewisAI/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | [安卓测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
-| **iPhone**（iOS 18+） | **1.5.2 仅源码** | [Mac + Xcode 自签构建](#iphone-快速开始) | [iPhone 快速开始](#iphone-快速开始) |
+| **iPhone**（iOS 18+，搜狗式布局 + 收起键盘） | **1.5.4 仅源码** | [Mac + Xcode 自签构建](#iphone-快速开始) | [iPhone 快速开始](#iphone-快速开始) |
 
 - **只打中文，无需注册。** Mac 可直接启用**苹果本机翻译**免费试译；需要 Helium / DeepSeek 网感改写，或在 Windows / 安卓上启用翻译，再[配置自己的 API 密钥](#翻译服务与-api-密钥)。
 - 下载上表对应设备的安装包即可，无需下载 Source code；可保留你原来的输入法。键盘能接收你用它输入的内容，请只启用信任的键盘，避开密码和真实客户资料。
@@ -130,15 +130,22 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 </details>
 
 <details>
-<summary><strong>Windows 0.1.0 Beta 1 测试版安装与安全提示</strong></summary>
+<summary><strong>Windows 0.1.0 Beta 2 测试版更新、安装与安全提示</strong></summary>
 
-> **测试版提示**：仅适用于 Windows x64，建议在可还原的 Windows 11 电脑上试用。该 EXE 未做可信代码签名，也尚未在实体电脑验证（云端试打使用的是同一份代码生成的另一款安装包）。如果系统或公司策略拦截，请停止安装并保留安全防护。
+> **测试版提示**：适用于 Windows x64 并支持 **32/64 位应用**，建议在可还原的 Windows 11 测试环境试用。该安装包未做可信代码签名；云端 CI（MSVC x64 / Win32）已通过构建、安装、64/32 位 COM 登记、`--profile` 自测与卸载检查，人工复测仅覆盖 Windows 10（19044）上的 WPS 文字（Word、Excel、PowerPoint、Chrome、写字板、记事本未在最终改动后重测，WPS 表格/演示与 32 位程序未测真实联网翻译，Windows 11 与微信未测）。如果系统或公司策略拦截，请停止安装并保留安全防护。
 
-1. 双击下载的 `.exe`，确认来源为官方 Releases 后按向导安装（需要管理员确认）。
+**Beta 2 新增与改进**：
+- **支持 32 位应用**：新增 `SuiYiIME32.dll` 并在 32 位注册表登记，32 位 WPS、记事本、写字板等均可加载，与 64 位版共用词库、设置和输入法档案。
+- **Shift 英文模式保持**：按 `Shift` 切到英文后，在 Word、PowerPoint、Chrome 等应用里连续输词不再被光标移动带回中文；切到其他输入法再切回仍从中文开始。
+- **中文标点与数字核对**：中文模式支持 `（）《》“”……￥` 等标点（`3.5`、`12:30` 保持半角，`、` 在 `\` 键）；数字核对接受等价写法（如 `1299 元` / `1,299 yuan`、`1 月 5 日` / `January 5`、`下午两点` / `2 p.m.`、`8 折` / `20% off` 及常见时长、星期、单位换算，编号/链接/邮箱/@ 名称仍要求保留，规则属启发式请人工核对）。
+- **WPS 候选窗位置修复**：对不报准确光标或自绘光标的程序参考最近点击与鼠标位置，避免候选窗停留在旧位置或跑出输入框外。
+
+**安装与试用**：
+1. 双击下载的 `.exe`，确认来源为 `DrLewisAI/SuiYi` 官方 Releases 后按向导安装（需要管理员确认）。**请保留安装包默认目录**——实测 WPS 会拦截从临时目录或普通文件夹启动的翻译程序。
 2. 打开开始菜单搜索 **随译设置**，点 **为当前用户启用随译** 并确认添加。
-3. 打开记事本，按 **Win + 空格** 选「随译社区版」，输入 `nihao` 再按空格，看到「你好」即启用成功。
+3. 打开空白文档，按 **Win + 空格** 选「随译社区版」，输入 `nihao` 再按空格，看到「你好」即启用成功。
 
-列表里没有随译？先到「设置 → 时间和语言 → 语言和区域」确认已添加简体中文，再回「随译设置」启用。卸载前请先切回其他输入法；要一并删除密钥，请先在「随译设置」点 **移除所选密钥**。
+列表里没有随译？先到「设置 → 时间和语言 → 语言和区域」确认已添加简体中文，再回「随译设置」启用。卸载前请先切回其他输入法；Windows 卸载不会代删凭据管理器中保存的密钥，如需清除请先在「随译设置」点 **移除所选密钥**。完整测试边界与校验摘要见 [Beta 2 发布说明](https://github.com/DrLewisAI/SuiYi/releases/tag/ports-v0.1.0-beta.2)。
 
 </details>
 
@@ -195,10 +202,10 @@ Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、�
 
 ### iPhone 快速开始
 
-随译 iPhone 版 **1.5.2** 目前仅提供源码，需要使用 Mac 与 Xcode 自行签名安装。
+随译 iPhone 版 **1.5.4** 目前仅提供源码，需要使用 Mac 与 Xcode 自行签名安装。1.5.3–1.5.4 新增**搜狗式底部布局**（`符 / 123 / ， / 空格 / 中/英` 与拼音态左 `Shift` 键，保持空格键位不变）以及顶部右侧**一键收起键盘**按钮（不误上屏、不丢未完成草稿）。
 
 <details>
-<summary><strong>展开 iPhone 1.5.2 源码构建与启用步骤</strong></summary>
+<summary><strong>展开 iPhone 1.5.4 源码构建与启用步骤</strong></summary>
 
 需要 iOS 18 或更新版本、Mac、Xcode、[uv](https://docs.astral.sh/uv/) 以及已安装的 Python 3.10 或更新版本。先阅读 [第三方依赖说明](THIRD_PARTY.md)，再在项目根目录执行：
 

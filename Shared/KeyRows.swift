@@ -28,8 +28,11 @@ struct KeyRows: View {
     private var languageTitle: String {
         #if os(iOS)
         if model.chineseSymbols { return "ABC" }
-        #endif
+        if model.layout == .symbols { return "中" }
+        return "中/英"
+        #else
         return model.layout == .pinyin ? "ABC" : "中"
+        #endif
     }
     private var rows: [String] {
         if !symbols {
@@ -41,7 +44,7 @@ struct KeyRows: View {
         }
         #if os(iOS)
         if model.chineseSymbols {
-            if model.symbolsMore { return ["【】《》「」『』<>", "‘’〔〕—～·$€£", "*^~|{}@"] }
+            if model.symbolsMore { return ["【】《》「」『』<>", "‘’〔〕—～·$€£", "*^~|{}@。"] }
             return ["1234567890", "-/：；（）¥&@“", "，。？！、…”"]
         }
         #endif
@@ -54,10 +57,16 @@ struct KeyRows: View {
             #if os(iOS)
             // Keep bottom-row controls easy to reach while giving the thumb
             // half the keyboard width for Space on a full-size phone.
-            let numberWidth = max(42,unit*1.22)
-            let languageWidth = max(40,unit*1.16)
-            let periodWidth = max(34,unit)
-            let returnWidth = max(58,unit*1.64)
+            // These five fixed widths replace the old four (123 + language
+            // + period + return) without changing their combined width or
+            // the leading width before Space. At every full-size iPhone
+            // width the Space frame therefore stays exactly where it was,
+            // even though two keys are added and the order changes.
+            let symbolWidth = max(26,unit*0.72)
+            let numberWidth = max(35,unit)
+            let punctuationWidth = max(24,unit*0.66)
+            let languageWidth = max(38,unit*1.06)
+            let returnWidth = max(56,unit*1.58)
             #else
             let numberWidth = unit*1.34, languageWidth = unit*1.28
             let periodWidth = unit*1.04, returnWidth = unit*2.05
@@ -95,56 +104,22 @@ struct KeyRows: View {
                     if let globe {
                         globe.frame(width: unit * 1.14)
                     }
-                    Button {
-                        #if os(iOS)
-                        model.phoneTouches.finishLetter()
-                        #endif
-                        if symbols { model.returnToLetters() } else { model.switchLayout(.symbols) }
-                    } label: {
-                        Text(symbols ? "返回" : "123").font(.system(size: 15, weight: .medium))
-                    }.buttonStyle(style(.function))
-                    #if os(macOS)
-                    .disabled(!model.roman.isEmpty)
-                    #endif
-                        .accessibilityIdentifier("toggle-symbols")
-                        .frame(width: numberWidth)
-                    Button {
-                        #if os(iOS)
-                        model.phoneTouches.finishLetter()
-                        if model.chineseSymbols {
-                            model.takeSpellingAsEnglish()
-                            model.switchLayout(.latin)
-                            return
-                        }
-                        #endif
-                        model.togglePracticeLanguage()
-                    } label: {
-                        Text(languageTitle).font(.system(size: 14, weight: .medium))
-                    }.buttonStyle(style(.function)).accessibilityIdentifier("toggle-language")
-                        .frame(width: languageWidth)
                     #if os(iOS)
+                    symbolKey(width: symbolWidth)
+                    numberKey(width: numberWidth)
+                    punctuationKey(width: punctuationWidth)
                     PhoneKey(model:model,kind:.space,label:spaceTitle,compact:small)
                         .frame(maxWidth:.infinity, maxHeight:.infinity)
+                    languageKey(width: languageWidth)
                     #else
+                    numberKey(width: numberWidth)
+                    languageKey(width: languageWidth)
                     Button { model.space() } label: {
                         Text(model.roman.isEmpty ? (model.layout == .latin ? "space" : "空格") : "选首词")
                             .font(.system(size: 15))
                     }.buttonStyle(style(.cap)).accessibilityIdentifier("space")
+                    punctuationKey(width: periodWidth)
                     #endif
-                    Button {
-                        #if os(iOS)
-                        model.phoneTouches.finishLetter()
-                        model.phonePunctuation(model.layout == .pinyin ? "。" : ".")
-                        #else
-                        model.type(model.layout == .pinyin ? "。" : ".")
-                        #endif
-                    } label: {
-                        Text(model.layout == .pinyin ? "。" : ".").font(.system(size: 19))
-                    }.buttonStyle(style(.cap))
-                    #if os(macOS)
-                    .disabled(!model.roman.isEmpty)
-                    #endif
-                    .frame(width: periodWidth)
                     #if os(iOS)
                     let disabled = model.isDraft && !model.directLatin && model.roman.isEmpty && !model.canRequest
                     let primaryAccent = !disabled && model.isDraft && !model.directLatin && model.roman.isEmpty
@@ -205,12 +180,7 @@ struct KeyRows: View {
         switch model.layout {
         case .pinyin:
             #if os(iOS)
-            Button {
-                model.phoneTouches.finishLetter()
-                model.phonePunctuation("，")
-            } label: {
-                Text("，").font(.system(size:22,weight:.medium))
-            }.buttonStyle(style(.function)).accessibilityIdentifier("comma")
+            shiftKey
             #else
             Button {
                 if model.roman.isEmpty { model.type("，") } else { model.type("'") }
@@ -220,16 +190,7 @@ struct KeyRows: View {
             #endif
         case .latin:
             #if os(iOS)
-            Button {
-                model.phoneTouches.finishLetter()
-                model.tapPhoneShift()
-            } label: {
-                Image(systemName:model.capsLocked ? "capslock.fill" : model.shift ? "shift.fill" : "shift")
-                    .font(.system(size:19,weight:.medium))
-            }.buttonStyle(style(model.shift ? .cap : .function,model.shift ? .jade : .ink))
-                .accessibilityIdentifier("phone-shift")
-                .accessibilityLabel(model.capsLocked ? "大写锁定" : model.shift ? "下一字母大写" : "大写")
-                .accessibilityHint("轻点一次大写一个字母，连点两次锁定大写")
+            shiftKey
             #else
             Button { model.shift.toggle() } label: {
                 Image(systemName: model.shift ? "shift.fill" : "shift").font(.system(size: 19))
@@ -240,5 +201,100 @@ struct KeyRows: View {
                 Text(model.symbolsMore ? "123" : "#+=").font(.system(size: 15))
             }.buttonStyle(style(.function))
         }
+    }
+
+    #if os(iOS)
+    /// Shift also starts Latin input from pinyin, using the same conversion
+    /// as the language key. Once in Latin it is the existing Shift key, so a
+    /// quick second tap still enters the existing caps-lock behaviour.
+    private var shiftKey: some View {
+        Button {
+            model.phoneTouches.finishLetter()
+            if model.layout == .pinyin {
+                model.takeSpellingAsEnglish()
+                model.switchLayout(.latin)
+            }
+            model.tapPhoneShift()
+        } label: {
+            Image(systemName: model.capsLocked ? "capslock.fill" : model.shift ? "shift.fill" : "shift")
+                .font(.system(size: 19, weight: .medium))
+        }.buttonStyle(style(model.shift ? .cap : .function, model.shift ? .jade : .ink))
+            .accessibilityIdentifier("phone-shift")
+            .accessibilityLabel(model.capsLocked ? "大写锁定" : model.shift ? "下一字母大写" : "大写")
+            .accessibilityHint("轻点一次大写一个字母，连点两次锁定大写")
+    }
+
+    /// Opens the existing "more symbols" page directly. The default 123 page
+    /// keeps working as before.
+    private func symbolKey(width: CGFloat) -> some View {
+        Button {
+            model.phoneTouches.finishLetter()
+            if model.layout != .symbols { model.switchLayout(.symbols) }
+            model.symbolsMore = true
+        } label: {
+            Text("符").font(.system(size: 15, weight: .medium))
+        }.buttonStyle(style(.function))
+            .accessibilityIdentifier("toggle-punctuation")
+            .accessibilityLabel("符号")
+            .accessibilityHint("打开更多符号和标点")
+            .frame(width: width)
+    }
+    #endif
+
+    private func numberKey(width: CGFloat) -> some View {
+        Button {
+            #if os(iOS)
+            model.phoneTouches.finishLetter()
+            #endif
+            if symbols { model.returnToLetters() } else { model.switchLayout(.symbols) }
+        } label: {
+            Text(symbols ? "返回" : "123").font(.system(size: 15, weight: .medium))
+        }.buttonStyle(style(.function))
+        #if os(macOS)
+        .disabled(!model.roman.isEmpty)
+        #endif
+            .accessibilityIdentifier("toggle-symbols")
+            .frame(width: width)
+    }
+
+    private func languageKey(width: CGFloat) -> some View {
+        Button {
+            #if os(iOS)
+            model.phoneTouches.finishLetter()
+            if model.chineseSymbols {
+                model.takeSpellingAsEnglish()
+                model.switchLayout(.latin)
+                return
+            }
+            #endif
+            model.togglePracticeLanguage()
+        } label: {
+            Text(languageTitle).font(.system(size: 14, weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }.buttonStyle(style(.function)).accessibilityIdentifier("toggle-language")
+            .frame(width: width)
+    }
+
+    private func punctuationKey(width: CGFloat) -> some View {
+        Button {
+            #if os(iOS)
+            model.phoneTouches.finishLetter()
+            model.phonePunctuation(model.layout == .pinyin || model.chineseSymbols ? "，" : ".")
+            #else
+            model.type(model.layout == .pinyin ? "。" : ".")
+            #endif
+        } label: {
+            #if os(iOS)
+            let title = model.layout == .pinyin || model.chineseSymbols ? "，" : "."
+            Text(title).font(.system(size: title == "，" ? 22 : 19, weight: .medium))
+            #else
+            Text(model.layout == .pinyin ? "。" : ".").font(.system(size: 19))
+            #endif
+        }.buttonStyle(style(.cap))
+        #if os(macOS)
+        .disabled(!model.roman.isEmpty)
+        #endif
+            .accessibilityIdentifier("phone-punctuation")
+            .frame(width: width)
     }
 }
