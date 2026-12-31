@@ -4,7 +4,7 @@
 
 ## 已实现的第一条使用路径
 
-- Windows x64 桌面应用使用 TSF。Win + 空格选择随译，轻按 Shift 切中英文，数字 1–5 选词，减号和等号翻候选页。按 Shift + 空格进入或退出中译英。拼音阶段按空格选词，之后按空格翻译，检查英文再按空格填入。Tab 换个说法，左右键看先前的版本，Esc 取消。
+- Windows x64，支持 64 位和 32 位桌面应用，使用 TSF。Win + 空格选择随译，轻按 Shift 切中英文，数字 1–5 选词，减号和等号翻候选页。按 Shift + 空格进入或退出中译英。拼音阶段按空格选词，之后按空格翻译，检查英文再按空格填入。Tab 换个说法，左右键看先前的版本，Esc 取消。
 - Android 8.0 及以上，ARM64 或 x86_64。打开「随译社区版」，进入系统键盘设置启用键盘，在空白框选择它。点「翻译」进入中文草稿，选好词后点「翻译整句」，可以改写、回看和填入。仅通过模拟器开发，真实机型仍需验证。
 - 共享 C++17 输入逻辑。使用本仓库的公开拼音索引、整句切分、前缀选词和误按纠错。没有打包苹果平台的 Rime 动态库。与苹果版的完整 Rime 排序和用户学习能力仍有差异。目前只支持中文译成英文，没有苹果本机翻译、订阅工具、个人词库导入或多端同步。
 
@@ -25,7 +25,7 @@ cmake --build .build/desktop --config Release
 ctest --test-dir .build/desktop --output-on-failure -C Release
 ```
 
-Windows 使用 Visual Studio 2022 x64 构建工具，安装包使用 Inno Setup 6。可参考 [Windows 和 Android 工作流](../.github/workflows/ports.yml)。Windows 服务、设置程序和两个词典文件要保持在同一安装目录。只在独立 Windows 测试环境使用系统安装程序注册，勿直接复制 DLL 到系统目录。卸载前切回系统键盘，关闭使用该输入法的应用。
+Windows 使用 Visual Studio 2022 构建工具，安装包使用 Inno Setup 6。64 位和 32 位各构建一次，配置时分别加 `-A x64` 和 `-A Win32`，使用两个构建目录。32 位应用加载 `SuiYiIME32.dll`。可参考 [Windows 和 Android 工作流](../.github/workflows/ports.yml)。两个 Windows 服务、设置程序和两个词典文件要保持在同一安装目录。请保留安装包的默认目录，实测 WPS 会拦截从临时目录和普通文件夹启动的翻译程序。只在独立 Windows 测试环境使用系统安装程序注册，勿直接复制 DLL 到系统目录。卸载前切回系统键盘，关闭使用该输入法的应用。
 
 Android 需要 JDK 17、SDK Platform 35、Build Tools 35.0.0、兼容的 NDK 和 zip，设置好 ANDROID_HOME 和 ANDROID_NDK_HOME 后在 macOS 或 Linux 执行
 

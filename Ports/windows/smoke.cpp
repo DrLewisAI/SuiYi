@@ -5,6 +5,7 @@
 using namespace win;
 constexpr GUID cls={0xb7dfbc79,0xf966,0x4558,{0xb0,0x59,0x9b,0xc6,0x0d,0xa9,0x41,0x8c}};
 constexpr GUID profile={0x166872b6,0x0fec,0x46a7,{0xa8,0xb7,0xa5,0x86,0x16,0xcb,0x7a,0x72}};
+constexpr auto service=sizeof(void*)==4?L"SuiYiIME32.dll":L"SuiYiIME.dll";
 
 static void pump(DWORD delay=500){
     DWORD end=GetTickCount()+delay;
@@ -100,7 +101,7 @@ static bool testEditor(ITfThreadMgr* manager,HWND edit){
 
 int run(bool installed){
     auto dir=folder(nullptr);
-    HMODULE dll=LoadLibraryExW((dir+L"SuiYiIME.dll").c_str(),nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR);
+    HMODULE dll=LoadLibraryExW((dir+service).c_str(),nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR);
     if(!dll){std::cerr<<"DLL load failed "<<GetLastError()<<"\n";return 3;}
     auto create=reinterpret_cast<HRESULT(WINAPI*)(REFCLSID,REFIID,void**)>(GetProcAddress(dll,"DllGetClassObject"));
     auto unload=reinterpret_cast<HRESULT(WINAPI*)()>(GetProcAddress(dll,"DllCanUnloadNow"));
