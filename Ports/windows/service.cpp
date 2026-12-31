@@ -168,11 +168,13 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
     bool passed=false; // the app types that key itself
     bool clicked=false; // flips with each click
     RECT anchor{};
+    RECT told{}; // where the app last said the text is
+    bool stale=false; // clicked since then
     unsigned page=0;
     // A click moves the caret. Some apps report that late. In apps that never
     // do, such as Notepad, a double click goes unnoticed.
     void click(){
-        if(bool(GetKeyState(VK_LBUTTON)&1)!=clicked){clicked=!clicked;held=0;marks.moved();}
+        if(bool(GetKeyState(VK_LBUTTON)&1)!=clicked){clicked=!clicked;stale=true;held=0;marks.moved();}
     }
     // The app's own typing, clicks and focus changes all end up here. They drop
     // the current input, but only Shift switches between Chinese and English.
@@ -204,6 +206,30 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
         Ref<ITfContext> top;
         return SUCCEEDED(manager->GetFocus(doc.out()))&&doc.ptr&&SUCCEEDED(doc->GetTop(top.out()))&&top.ptr==current;
     }
+    // Where to show the candidates. Older apps that draw their own caret, such
+    // as WPS, report where the last word went, if anything. Then a click counts
+    // more, and a place outside the field is wrong.
+    RECT place(const RECT& text){
+        if(!EqualRect(&text,&told)){told=text;stale=false;}
+        POINT pt={},mouse={};
+        RECT box={};
+        TF_STATUS status={};
+        GUITHREADINFO info={};info.cbSize=sizeof(info);
+        HWND focus=GetFocus();
+        const bool known=text.bottom>text.top;
+        GetGUIThreadInfo(GetCurrentThreadId(),&info);
+        if(known && (info.hwndCaret || FAILED(current->GetStatus(&status)) || !(status.dwStaticFlags&TF_SS_TRANSITORY)))return text;
+        const bool field=focus && IsWindowVisible(focus) && GetWindowRect(focus,&box);
+        const bool pointed=field && GetCursorPos(&mouse) && PtInRect(&box,mouse);
+        if(known && (!field || PtInRect(&box,{text.left,text.top})) && !(stale && pointed))return text;
+        // Without a system caret, GetCaretPos still succeeds with 0,0.
+        if(!info.hwndCaret && pointed)pt=mouse;
+        else if(focus && GetCaretPos(&pt))ClientToScreen(focus,&pt);
+        else GetCursorPos(&pt);
+        const int dpi=GetDpiForWindow(focus);
+        const LONG line=std::max<LONG>(MulDiv(20,dpi?dpi:96,96),info.rcCaret.bottom-info.rcCaret.top);
+        return {pt.x,pt.y,pt.x+1,pt.y+line};
+    }
     bool inspect(const Text& text={}){
         if(!current || protectedContext(current) || !activeTarget())return false;
         bool write=!text.empty();
@@ -215,13 +241,7 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
         bool ok=SUCCEEDED(hr) && result==S_OK && action->allowed && (!write || action->inserted);
         if(!write && ok && !panel.state)anchor={};
         if(!write && ok && (!IsWindowVisible(panel.hwnd)||anchor.bottom<=anchor.top)){
-            anchor=action->caret;
-            if(anchor.bottom<=anchor.top){
-                POINT pt={};
-                HWND focus=GetFocus();
-                if(focus && GetCaretPos(&pt))ClientToScreen(focus,&pt);else GetCursorPos(&pt);
-                anchor={pt.x,pt.y,pt.x+1,pt.y+20};
-            }
+            anchor=place(action->caret);
         }
         action->Release();return ok;
     }
