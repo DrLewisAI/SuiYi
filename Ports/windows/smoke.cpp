@@ -51,6 +51,27 @@ static bool testEditor(ITfThreadMgr* manager,HWND edit){
     for(auto c:std::string("ZHONGWEM"))ok=ok && stroke(c);
     ok=ok && stroke(VK_BACK) && stroke('N') && stroke(VK_SPACE) && matches(L"你好中文");
     if(ok)std::cout<<"PASS correcting a spelling preserved the existing text\n";
+    // In English mode the service leaves letters to the app. The app's own
+    // insertion moves the caret, which must not bring Chinese input back.
+    auto passed=[&](wchar_t c){
+        if(GetFocus()!=edit){std::cerr<<"Test field lost focus\n";return false;}
+        WPARAM key=LOBYTE(VkKeyScanW(c));
+        LPARAM flags=1|(MapVirtualKeyW(UINT(key),MAPVK_VK_TO_VSC)<<16);
+        BOOL accepted=TRUE;
+        auto probe=keyboard->TestKeyDown(key,flags,&accepted);
+        if(FAILED(probe)||accepted){std::cerr<<"English key was taken "<<std::hex<<probe<<"\n";return false;}
+        SendMessageW(edit,WM_CHAR,c,flags);
+        pump(40);
+        return true;
+    };
+    ok=ok && stroke(VK_SHIFT);
+    for(auto c:std::wstring(L"hello world"))ok=ok && passed(c);
+    ok=ok && matches(L"你好中文hello world");
+    if(ok)std::cout<<"PASS English mode lasted while the app typed two words\n";
+    ok=ok && stroke(VK_SHIFT);
+    for(auto c:std::string("NIHAO"))ok=ok && stroke(c);
+    ok=ok && stroke(VK_SPACE) && matches(L"你好中文hello world你好");
+    if(ok)std::cout<<"PASS Shift returned to Chinese\n";
     keyboard->Release();
     return ok;
 }

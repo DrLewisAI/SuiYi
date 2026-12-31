@@ -165,8 +165,11 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
     Panel panel;Translation job;
     RECT anchor{};
     unsigned page=0;
+    // The app's own typing, clicks and focus changes all end up here. They drop
+    // the current input, but only Shift switches between Chinese and English.
     void forget(){
-        shiftAlone=false;job.discard();state.reset();panel.hide();page=0;anchor={};
+        const bool latin=state.latin;
+        shiftAlone=false;job.discard();state.reset();state.latin=latin;panel.hide();page=0;anchor={};
     }
     void track(ITfContext* c){
         if(c==current)return;
@@ -344,7 +347,8 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE Deactivate()override{
-        track(nullptr);forget();panel.close();
+        // Coming back from another keyboard starts in Chinese again.
+        track(nullptr);forget();state.reset();panel.close();
         if(manager){
             Ref<ITfKeystrokeMgr> k;Ref<ITfSource> src;
             if(k.query(manager))k->UnadviseKeyEventSink(client);
