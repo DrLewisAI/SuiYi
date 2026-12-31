@@ -95,6 +95,33 @@ int main(int argc,char** argv){
         std::cout<<(d.kept?"BLOCKED ":"MISSED ")<<d.source<<" => "<<d.translation<<std::endl;
         assert(false);
     }
+    // Marks typed on a US keyboard in Chinese mode. \b is Backspace.
+    const struct {const char *keys,*text;} typing[]={
+        {"3.5","3.5"},{"12:30:05","12:30:05"},{"2026.1.5","2026.1.5"},{"50%","50%"},{"1/2","1/2"},
+        {"35,20;","35，20；"},{"3..","3.。"},{"3.\b.","3。"},{"35\b.","3."},{"5\b.","。"},{"a.b:","a。b："},
+        {".:,;?!","。：，；？！"},{"\\()[]<>","、（）【】《》"},{"^_$`","……——￥·"},{"~@#%&*-=+/{}|","~@#%&*-=+/{}|"},
+        {"\"3.5\"","“3.5”"},{"\"'a'\"\"","“‘a’”“"}};
+    for(auto& t:typing){
+        Punctuation marks;Text out;
+        for(const char* c=t.keys;*c;++c){
+            if(*c=='\b'){
+                marks.erased();
+                while(!out.empty() && (out.back()&0xC0)==0x80)out.pop_back();
+                if(!out.empty())out.pop_back();
+                continue;
+            }
+            auto mark=marks.mark(*c);
+            if(mark.empty())mark=Text(1,*c);
+            marks.typed(mark);out+=mark;
+        }
+        if(out!=t.text){std::cout<<"TYPED "<<t.keys<<" => "<<out<<std::endl;assert(false);}
+    }
+    Punctuation marks;
+    marks.typed("你好“第3");assert(marks.mark('.').empty() && marks.mark('"')=="”");
+    marks.entered();assert(marks.mark('.').empty() && marks.mark('"')=="“");
+    marks.moved();assert(marks.mark('.')=="。" && marks.mark(':')=="：");
+    marks.typed("他说“‘好’”，“");assert(marks.mark('"')=="”" && marks.mark('\'')=="‘");
+    marks.typed("好”");assert(marks.mark('"')=="“");
     const Text broken="\xE5\xBC 12 \xFF\xF0\x9F 3";
     assert(preservesDetails(broken,broken));
     for(Service service:{Service::Helium,Service::DeepSeek}){
@@ -105,5 +132,5 @@ int main(int argc,char** argv){
     }
     assert(decodeReply(Service::DeepSeek,R"({"choices":[{"message":{"content":"{\"text\":\"OK\"}"}}]})")=="OK");
     assert(decodeReply(Service::Helium,R"({"candidates":[{"content":{"parts":[{"text":"{\"text\":\"OK\"}"}]}}]})")=="OK");
-    std::cout<<"PASS composition, draft, cancellation, history, insertion, request/response, details\n";
+    std::cout<<"PASS composition, draft, cancellation, history, insertion, request/response, details, marks\n";
 }

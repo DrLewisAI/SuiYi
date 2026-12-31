@@ -72,6 +72,28 @@ static bool testEditor(ITfThreadMgr* manager,HWND edit){
     for(auto c:std::string("NIHAO"))ok=ok && stroke(c);
     ok=ok && stroke(VK_SPACE) && matches(L"你好中文hello world你好");
     if(ok)std::cout<<"PASS Shift returned to Chinese\n";
+    // Marks are Chinese. A dot or colon behind a digit is left to the app, like the digit.
+    auto type=[&](wchar_t c){
+        if(GetFocus()!=edit){std::cerr<<"Test field lost focus\n";return false;}
+        const auto code=VkKeyScanW(c);
+        const WPARAM key=LOBYTE(code);
+        LPARAM flags=1|(MapVirtualKeyW(UINT(key),MAPVK_VK_TO_VSC)<<16);
+        BYTE keys[256]={};
+        GetKeyboardState(keys);
+        keys[VK_SHIFT]=(HIBYTE(code)&1)?0x80:0;SetKeyboardState(keys);
+        BOOL accepted=FALSE;
+        bool sent=SUCCEEDED(keyboard->TestKeyDown(key,flags,&accepted));
+        if(accepted)sent=sent && SUCCEEDED(keyboard->KeyDown(key,flags,&accepted)) && accepted;
+        else SendMessageW(edit,WM_CHAR,c,flags);
+        keyboard->TestKeyUp(key,flags|0xC0000000,&accepted);
+        keys[VK_SHIFT]=0;SetKeyboardState(keys);
+        pump(40);
+        if(!sent)std::cerr<<"Rejected mark\n";
+        return sent;
+    };
+    for(auto c:std::wstring(L"(3.5)12:30,<nihao >\"nihao 1\"\\^_$'"))ok=ok && type(c);
+    ok=ok && matches(L"你好中文hello world你好（3.5）12:30，《你好》“你好1”、……——￥‘");
+    if(ok)std::cout<<"PASS Chinese marks, a decimal and a time\n";
     keyboard->Release();
     return ok;
 }

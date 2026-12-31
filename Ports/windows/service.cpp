@@ -163,17 +163,30 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
     Dictionary dict{dictionary.bytes,dictionary.size,segments.bytes,segments.size};
     Session state{dict};
     Panel panel;Translation job;
+    Punctuation marks;
+    WPARAM held=0; // last key, until its release or a click
+    bool passed=false; // the app types that key itself
+    bool clicked=false; // flips with each click
     RECT anchor{};
     unsigned page=0;
+    // A click moves the caret. Some apps report that late. In apps that never
+    // do, such as Notepad, a double click goes unnoticed.
+    void click(){
+        if(bool(GetKeyState(VK_LBUTTON)&1)!=clicked){clicked=!clicked;held=0;marks.moved();}
+    }
     // The app's own typing, clicks and focus changes all end up here. They drop
     // the current input, but only Shift switches between Chinese and English.
     void forget(){
         const bool latin=state.latin;
+        click();
         shiftAlone=false;job.discard();state.reset();state.latin=latin;panel.hide();page=0;anchor={};
     }
     void track(ITfContext* c){
+        click();
         if(c==current)return;
         forget();
+        // A digit or mark can open the field itself, as in a spreadsheet cell.
+        if(current && !symbol(held))marks.entered();
         Ref<ITfSource> source;
         if(current){
             if(edits!=TF_INVALID_COOKIE && source.query(current))source->UnadviseSink(edits);
@@ -224,7 +237,7 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
             if(!inserted){
                 state=std::move(original);
                 state.notice="无法填入或有选区，原文已保留";
-            }else state.confirmInsertion(true);
+            }else{state.confirmInsertion(true);marks.typed(r.output);}
         }
         if(r.request.id && localOnly){
             state.receive(r.request.id,{},"此应用仅支持离线全拼");
@@ -233,17 +246,52 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
         }
         page=0;draw();return true;
     }
+    static bool shortcut(){
+        return GetKeyState(VK_CONTROL)<0||GetKeyState(VK_MENU)<0||GetKeyState(VK_LWIN)<0||GetKeyState(VK_RWIN)<0;
+    }
+    // The character on a US keyboard, or 0 when the key types no digit or mark.
+    static char symbol(WPARAM k){
+        const bool shift=GetKeyState(VK_SHIFT)<0;
+        if(k>='0'&&k<='9')return shift?")!@#$%^&*("[k-'0']:char(k);
+        if(k>=VK_NUMPAD0&&k<=VK_DIVIDE)return "0123456789*+,-./"[k-VK_NUMPAD0];
+        switch(k){
+        case VK_OEM_COMMA:return shift?'<':',';
+        case VK_OEM_PERIOD:return shift?'>':'.';
+        case VK_OEM_1:return shift?':':';';
+        case VK_OEM_2:return shift?'?':'/';
+        case VK_OEM_3:return shift?'~':'`';
+        case VK_OEM_4:return shift?'{':'[';
+        case VK_OEM_5:return shift?'|':'\\';
+        case VK_OEM_6:return shift?'}':']';
+        case VK_OEM_7:return shift?'"':'\'';
+        case VK_OEM_PLUS:return shift?'+':'=';
+        case VK_OEM_MINUS:return shift?'_':'-';
+        }
+        return 0;
+    }
+    // The Chinese mark this key types now, or empty for its own character.
+    Text mark(WPARAM k)const{
+        if(state.latin||(passed&&k==held)||(k>=VK_NUMPAD0&&k<=VK_DIVIDE)||(GetKeyState(VK_CAPITAL)&1))return {};
+        auto before=marks;
+        if(state.translate){before={};before.typed(std::string_view(state.draft).substr(0,state.draftCaret()));}
+        if(state.composing())before.moved(); // The chosen word goes in first.
+        return before.mark(symbol(k));
+    }
+    // The app types this key itself. Some apps report one press twice.
+    void pass(WPARAM k,LPARAM flags){
+        if(passed && k==held && !(flags&(1L<<30)))return;
+        passed=true;held=shortcut()?0:k;
+        if(const char c=symbol(held))marks.typed(Text(1,c));
+        else if(held==VK_BACK)marks.erased();
+        else marks.moved();
+    }
     bool accepts(WPARAM k)const{
-        if(suspended||!current||!dict.available()||protectedContext(current))return false;
-        if(GetKeyState(VK_CONTROL)<0||GetKeyState(VK_MENU)<0||GetKeyState(VK_LWIN)<0||GetKeyState(VK_RWIN)<0)return false;
+        if(suspended||!current||!dict.available()||protectedContext(current)||shortcut())return false;
         if(k==VK_SHIFT||k==VK_LSHIFT||k==VK_RSHIFT)return true;
         if(k==VK_SPACE && GetKeyState(VK_SHIFT)<0)return !localOnly;
         if(state.latin && !state.translate)return false;
         if(k>='A'&&k<='Z')return state.translate||state.composing()||(!(GetKeyState(VK_CAPITAL)&1)&&GetKeyState(VK_SHIFT)>=0);
-        if(k==VK_OEM_7 && state.composing())return true;
-        if(k>=VK_OEM_1 && k<=VK_OEM_3)return true;
-        if(k==VK_OEM_7||k==VK_OEM_4||k==VK_OEM_6||k==VK_OEM_5)return state.translate;
-        if(k>='0'&&k<='9')return state.translate||state.composing()||GetKeyState(VK_SHIFT)<0;
+        if(symbol(k))return state.translate||state.composing()||!mark(k).empty();
         if(!state.translate&&!state.composing())return false;
         if(k==VK_PRIOR||k==VK_NEXT)return state.composing();
         if(k==VK_TAB)return state.translate && state.hasPreview();
@@ -256,6 +304,7 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
         }
         shiftAlone=false;
         if(!accepts(k))return false;
+        held=k;passed=false;
         bool shift=GetKeyState(VK_SHIFT)<0;
         if(flags&(1L<<30)){
             if(k==VK_SPACE||k==VK_RETURN||k==VK_TAB)return true;
@@ -281,25 +330,10 @@ class Service final: public ProcessorEx,public ITfKeyEventSink,public ITfThreadM
             if(!state.latin && !upper)return execute(C::Letter,0,Text(1,char(k-'A'+'a')));
             return execute(C::Literal,0,Text(1,char(upper?k:k+32)));
         }
-        Text literal;
-        if(k>='0'&&k<='9'){
-            literal=Text(1,shift?")!@#$%^&*("[k-'0']:char(k));
-            if(!state.latin&&literal=="!")literal="！";
-        }else switch(k){
-        case VK_OEM_COMMA:literal=shift?"<":state.latin?",":"，";break;
-        case VK_OEM_PERIOD:literal=shift?">":state.latin?".":"。";break;
-        case VK_OEM_1:literal=shift?(state.latin?":":"："):(state.latin?";":"；");break;
-        case VK_OEM_2:literal=shift?(state.latin?"?":"？"):"/";break;
-        case VK_OEM_3:literal=shift?"~":"`";break;
-        case VK_OEM_4:literal=shift?"{":"[";break;
-        case VK_OEM_5:literal=shift?"|":"\\";break;
-        case VK_OEM_6:literal=shift?"}":"]";break;
-        case VK_OEM_7:literal=shift?"\"":"'";break;
-        case VK_OEM_PLUS:literal=shift?"+":"=";break;
-        case VK_OEM_MINUS:literal=shift?"_":"-";break;
-        default:return false;
-        }
-        return execute(C::Literal,0,literal);
+        const char c=symbol(k);
+        if(!c)return false;
+        const Text chinese=mark(k);
+        return execute(C::Literal,0,chinese.empty()?Text(1,c):chinese);
     }
 public:
     Service(){++instances;}
@@ -348,7 +382,7 @@ public:
     }
     HRESULT STDMETHODCALLTYPE Deactivate()override{
         // Coming back from another keyboard starts in Chinese again.
-        track(nullptr);forget();state.reset();panel.close();
+        track(nullptr);forget();state.reset();marks={};held=0;panel.close();
         if(manager){
             Ref<ITfKeystrokeMgr> k;Ref<ITfSource> src;
             if(k.query(manager))k->UnadviseKeyEventSink(client);
@@ -357,7 +391,7 @@ public:
         }
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE OnSetFocus(BOOL active)override{if(!active)track(nullptr);return S_OK;}
+    HRESULT STDMETHODCALLTYPE OnSetFocus(BOOL active)override{if(!active){track(nullptr);held=0;}return S_OK;}
     HRESULT STDMETHODCALLTYPE OnSetFocus(ITfDocumentMgr*,ITfDocumentMgr*)override{track(nullptr);return S_OK;}
     HRESULT STDMETHODCALLTYPE OnInitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
     HRESULT STDMETHODCALLTYPE OnUninitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
@@ -369,26 +403,30 @@ public:
         if(!record || FAILED(record->GetSelectionStatus(&moved)) || moved)forget();
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE OnTestKeyDown(ITfContext* c,WPARAM k,LPARAM,BOOL* eat)override{
+    HRESULT STDMETHODCALLTYPE OnTestKeyDown(ITfContext* c,WPARAM k,LPARAM l,BOOL* eat)override{
         if(!eat)return E_POINTER;
         track(c);
         if(k!=VK_SHIFT && k!=VK_LSHIFT && k!=VK_RSHIFT)shiftAlone=false;
-        *eat=accepts(k);return S_OK;
+        *eat=accepts(k);
+        if(!*eat)pass(k,l);
+        return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnKeyDown(ITfContext* c,WPARAM k,LPARAM l,BOOL* eat)override{
         if(!eat)return E_POINTER;*eat=FALSE;
         try{*eat=key(c,k,l);}catch(...){forget();}
+        if(*eat)passed=false;else pass(k,l);
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnTestKeyUp(ITfContext*,WPARAM k,LPARAM,BOOL* eat)override{
         if(!eat)return E_POINTER;
+        if(k==held)held=0;
         *eat=(k==VK_SHIFT||k==VK_RSHIFT||k==VK_LSHIFT)&&shiftAlone;return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnKeyUp(ITfContext*,WPARAM k,LPARAM,BOOL* eat)override{
         if(!eat)return E_POINTER;
         *eat=FALSE;
         if((k==VK_SHIFT||k==VK_RSHIFT||k==VK_LSHIFT)&&shiftAlone){
-            shiftAlone=false;*eat=execute(C::Language);
+            shiftAlone=false;marks.moved();*eat=execute(C::Language);
         }
         return S_OK;
     }

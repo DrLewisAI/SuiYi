@@ -284,3 +284,38 @@ void sy::Session::confirmInsertion(bool success){
     if(success){bool wasLatin=latin;reset();latin=wasLatin;}
     else notice="未确认填入，请核对输入框";
 }
+
+sy::Text sy::Punctuation::mark(char key)const{
+    switch(key){
+    case '.':return digits?"":"。";
+    case ':':return digits?"":"：";
+    case ',':return "，";
+    case ';':return "；";
+    case '?':return "？";
+    case '!':return "！";
+    case '\\':return "、";
+    case '(':return "（";
+    case ')':return "）";
+    case '[':return "【";
+    case ']':return "】";
+    case '<':return "《";
+    case '>':return "》";
+    case '^':return "……";
+    case '_':return "——";
+    case '$':return "￥";
+    case '`':return "·";
+    case '"':return twofold?"”":"“";
+    case '\'':return single?"’":"‘";
+    default:return {};
+    }
+}
+void sy::Punctuation::typed(std::string_view text){
+    size_t start=text.size();
+    while(start && text[start-1]>='0' && text[start-1]<='9')--start;
+    digits=unsigned(text.size()-start)+(start?0:digits);
+    auto last=[&](std::string_view open,std::string_view close,bool& state){
+        auto a=text.rfind(open),b=text.rfind(close);
+        if(a!=b)state=b==Text::npos||(a!=Text::npos&&a>b);
+    };
+    last("“","”",twofold);last("‘","’",single);
+}

@@ -61,6 +61,21 @@ public:
     // A result only updates the preview of the matching draft, never the host.
     bool receive(uint64_t id,Text text,const Text& error);
 };
+
+// Chinese marks for the keys of a US keyboard. Keeps only punctuation state,
+// never the text around the caret.
+class Punctuation {
+    unsigned digits=0; // typed in a row right before the caret
+    bool single=false, twofold=false; // quotes that are still open
+public:
+    // Empty when the key's own character stays, like the marks in 3.5 and 12:30.
+    Text mark(char key) const;
+    void typed(std::string_view text);
+    void erased() { if(digits)--digits; }
+    void moved() { digits=0; }
+    // A new field. The digit still counts, because typing it may have opened the field.
+    void entered() { single=twofold=false; }
+};
 enum class Service { DeepSeek, Helium };
 Text body(Service service, const Request& request);
 Text decodeReply(Service service, const Text& response);
