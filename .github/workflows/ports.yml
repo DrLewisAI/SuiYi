@@ -1,0 +1,133 @@
+name: SuiYi platform previews
+on:
+  push:
+    branches: [dev/windows-android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+      - name: Verify dependencies and build x64 and x86
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          uv run --offline --no-project python -I -B Ports/dependencies.py "$env:RUNNER_TEMP/deps"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # 32-bit apps load the service from the second build.
+          foreach ($build in @(@('build-win','x64'), @('build-win32','Win32'))) {
+            cmake -S Ports -B $build[0] -A $build[1] -DDEPS="$env:RUNNER_TEMP/deps"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            cmake --build $build[0] --config Release --parallel 3
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Exercise candidate engine, translator and TSF service
+        shell: pwsh
+        run: |
+          foreach ($dir in 'build-win','build-win32') {
+            ctest --test-dir $dir --output-on-failure -C Release
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build installer and verify registration on this disposable runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Resolve-Path 'build-win/Release').Path
+          $root32 = (Resolve-Path 'build-win32/Release').Path
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          & $compiler /Qp "/DOutputRoot=$root" "/DOutputRoot32=$root32" "/DDeps=$env:RUNNER_TEMP/deps" Ports/windows/setup.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = Join-Path $root 'SuiYi-Windows-x64-test.exe'
+          Get-FileHash -Algorithm SHA256 $setup
+          $install = Join-Path $env:ProgramFiles 'SuiYi Community'
+          $libraries = "$install/SuiYiIME.dll", "$install/SuiYiIME32.dll"
+          if (Test-Path $install) { throw 'Unexpected installed version' }
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires hosted test VM' }
+          try {
+            $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
+            $proc = Start-Process -FilePath $setup -ArgumentList $argsList -PassThru -Wait
+            if ($proc.ExitCode -ne 0) { throw "Installation failed $($proc.ExitCode)" }
+            if ((Test-Path $libraries) -contains $false) { throw 'Missing installed keyboard' }
+            $classId = '{B7DFBC79-F966-4558-B059-9BC60DA9418C}'
+            $comPath = "HKLM:\SOFTWARE\Classes\CLSID\$classId\InprocServer32", "HKLM:\SOFTWARE\Classes\WOW6432Node\CLSID\$classId\InprocServer32"
+            $tipPath = "HKLM:\SOFTWARE\Microsoft\CTF\TIP\$classId"
+            Write-Host "Registered class" (Test-Path $comPath) "Registered profile" (Test-Path $tipPath)
+            if (Test-Path "$tipPath\LanguageProfile") {
+              Get-ChildItem "$tipPath\LanguageProfile" | Select-Object -ExpandProperty PSChildName
+            }
+            # Chinese keyboards are only selectable for a matching input language.
+            # This job owns an ephemeral runner. Restore its language list on exit.
+            if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires hosted test VM' }
+            Write-Host 'Test session interactive' ([Environment]::UserInteractive)
+            $oldLanguages = Get-WinUserLanguageList
+            $testLanguages = Get-WinUserLanguageList
+            if (!($testLanguages.LanguageTag -contains 'zh-Hans-CN')) {
+              $testLanguages.Add('zh-Hans-CN')
+              Set-WinUserLanguageList $testLanguages -Force
+            }
+            Start-Sleep -Seconds 3
+            foreach ($dir in $root, $root32) {
+              & "$dir/ime_test.exe" --profile
+              if ($LASTEXITCODE) { throw "Profile check failed $LASTEXITCODE in $dir" }
+            }
+          } finally {
+            if ($oldLanguages) { Set-WinUserLanguageList $oldLanguages -Force }
+            $uninstaller = Join-Path $install 'unins000.exe'
+            if (Test-Path $uninstaller) {
+              $proc = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+              if ($proc.ExitCode -ne 0) { throw 'Uninstall failed' }
+              Start-Sleep -Seconds 2
+              $remainingDll = (Test-Path $libraries) -contains $true
+              $remainingCom = (Test-Path $comPath) -contains $true
+              $remainingProfile = Test-Path "$tipPath\LanguageProfile\0x00000804\{166872B6-0FEC-46A7-A8B7-A58616CB7A72}"
+              Write-Host "Uninstall check. Remaining DLL $remainingDll COM $remainingCom profile $remainingProfile"
+              if ($remainingDll -or $remainingCom -or $remainingProfile) { throw 'Incomplete uninstall' }
+              Write-Host 'PASS file, COM class and profile removal'
+            }
+          }
+          if ((Test-Path $libraries) -contains $true) { throw 'Keyboard was not removed' }
+          Write-Host 'PASS installer, TSF registration and removal'
+      - name: Upload the verified Windows installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SuiYi-Windows-x64
+          path: build-win/Release/SuiYi-Windows-x64-test.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          enable-cache: false
+      - name: Verify dependencies and build test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          uv run --offline --no-project python -I -B Ports/dependencies.py "$RUNNER_TEMP/deps"
+          bash Ports/android/build.command "$RUNNER_TEMP/apk" "$RUNNER_TEMP/deps"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$RUNNER_TEMP/apk/SuiYi-test.apk" | grep -E 'package:|native-code:'
+          sha256sum "$RUNNER_TEMP/apk/SuiYi-test.apk"
+      - name: Run portable input and translation tests
+        shell: bash
+        run: |
+          cmake -S Ports -B build-core -DDEPS="$RUNNER_TEMP/deps" -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build-core --parallel 3
+          ctest --test-dir build-core --output-on-failure
