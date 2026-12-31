@@ -1,134 +1,204 @@
-# <img src="App/Assets.xcassets/BrandMark.imageset/BrandMark.png" alt="" width="36"> 随译 · SuiYi
+<div align="center">
 
-**打中文，选一句地道的英文填回聊天框。** 先预览，想换个说法就再选一版，什么时候发送由你决定。
+<img src="App/Assets.xcassets/BrandMark.imageset/BrandMark.png" alt="随译 · SuiYi" width="84">
 
-| 点击下载 | 版本 | 安装 |
-| --- | --- | --- |
-| [**Mac · DMG**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | 正式版 | [教程](#mac-快速开始) |
-| [**Windows · EXE**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | **测试版** | [教程](#windows-快速开始) |
-| [**安卓 · APK**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | **测试版** | [教程](#安卓快速开始) |
+# 随译 · SuiYi
 
-**只打中文，无需注册。** Mac 可用苹果本机翻译。Windows 和安卓需要[配置 API 密钥](#翻译服务)才能翻译。[试译第一句](#从拼音到英文)
+**跨越语言，直接聊出母语人味。**
 
-[Mac 1.3.2 版本说明](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.2) · [Windows 和安卓 0.1.0 Beta 1 测试说明](https://github.com/a632057588/SuiYi/releases/tag/ports-v0.1.0-beta.1) · [iPhone 仅提供源码](#iphone-快速开始) · [免安装演示](#离线体验)
+面向 **TikTok、X、YouTube、Reddit、Instagram、Facebook** 评论、发帖与私聊的跨语言输入法<br>
+**即时交流 · 准确有人味 · 开源免费 · 隐私自己掌控**
 
-## 先装好键盘
+[**▶ 在线演示官网（中文）**](https://a632057588.github.io/SuiYi/) · [**Live Demo (English)**](https://a632057588.github.io/SuiYi/?lang=en) · [**关注作者 X (@DrLewisAI)**](https://x.com/DrLewisAI) · [**Releases 下载**](https://github.com/a632057588/SuiYi/releases) · [**MIT License**](LICENSE)
 
-下载上表里对应设备的安装包即可，无需下载 Source code。可以保留原来的输入法。键盘能接收你用它输入的内容，请只启用信任的键盘，避开密码和真实客户资料。
+</div>
+
+> 机器翻译只管把意思翻对，随译只关心这句像不像你会亲口发出去的话。
+>
+> 打平时说的大白话，先预览、不满意就换个说法——什么时候发送，始终由你决定。
+
+<p align="center">
+  <a href="https://a632057588.github.io/SuiYi/">
+    <img src="docs/media/poster-main.jpg" alt="随译 · SuiYi 手机端交互预览：打「太牛了！这是咋弄的呀？好厉害哦」，Helium 直接生成地道英语表达" width="900">
+  </a>
+</p>
+<p align="center">
+  <sub>点击预览图前往 <a href="https://a632057588.github.io/SuiYi/">中文在线演示官网</a>（或 <a href="https://a632057588.github.io/SuiYi/?lang=en">English Live Demo</a>），直接观看 5 组手机与桌面实录视频、点选体验「人味一句试看」</sub>
+</p>
+
+---
+
+## 一眼看懂：生硬机翻 vs 随译人味
+
+平时在评论区或私聊里，我们不写书面语——我们发感叹、甩梗、撒娇、追问教程。随译内置 **Helium 网感模型**与多语种支持，接得住语气和情绪，也支持一键 **「换个说法」** 挑最顺口的一版。
+
+| 场景 / 语向 | 你平时会打的话 | 生硬机翻 | 随译 Helium 本土表达（支持一键换说法） |
+| --- | --- | --- | --- |
+| **TikTok / YouTube 评论**<br>中 → 英 | 太牛了！这是咋弄的呀？好厉害哦 | Too awesome! How was this made? Very impressive. | **Wait how did you pull this off?? This is insane!**<br>*换说法：Next level!! Drop the tutorial rn, I need to know!* |
+| **X / TikTok 夸夸**<br>中 → 英 | 牛逼！这也太丝滑了，棒棒的 | Awesome! This is also too silky smooth, great. | **No way, that transition is butter smooth!! 🔥**<br>*换说法：Cleanest thing I’ve seen all day—actually so sick!* |
+| **IG / FB 私聊**<br>中 → 英 | 好的呀，马上过来，么么哒 | Okay, coming right over, kiss kiss. | **Okayy heading over rn, love ya! 💕**<br>*换说法：Sounds good! On my way, xoxo ✨* |
+| **Reddit / X 热评**<br>中 → 英 | 笑死我了，这也太绝了吧！ | Laughed me to death, this is too extreme! | **I’m literally crying 😂 this is unmatched!**<br>*换说法：Nah I actually just lost it lmao* |
+| **IG / YouTube 互动**<br>英 → 法 | No way, this looks so good! | Pas possible, ceci a l’air si bon ! | **Nan mais c’est trop beau !** |
+| **FB / Reddit 交流**<br>越 → 中 | Đỉnh quá trời ơi, làm sao vậy? | 非常顶级天哪，怎么这样？ | **太牛了吧，这是咋弄的呀？** |
+
+Mac 与 iPhone 的「翻译偏好」同样支持 **自然、外贸、客服、社媒、忠实** 五种风格，并内置 **青瓷、海盐、暮紫、莓果、日落、石墨** 六套原生皮肤。以上译文仅供效果参考，涉及金额、订单号、时区、交期与承诺，发出前请务必自行核对。
+
+---
+
+## 随译是什么，绝不做什么
+
+一款装进系统里的输入法，边界比功能更重要。随译坚持**本地优先、按需直连、开源可审**：
+
+| 随译是什么 | 随译绝不做什么 |
+| --- | --- |
+| **本机离线拼音输入法**：Mac / iPhone 基于 Rime 全拼与万象词表，切分、纠错、常用词库全部在本机运算，不联网也能流畅打字。 | **绝不上传击键或扫描隐私**：不收集按键轨迹，不读取通讯录，不暗中抓取其他应用的历史聊天或账号。 |
+| **按需确认才发当前一句**：默认选完中文并主动触发翻译后，才将当前这一句直连你选的服务商（改写时附上本句先前译文用于去重）。 | **绝不藏中间服务器、广告或埋点**：无开发者后端中转，无广告、无统计 SDK、无云端遥测或自动上传故障日志。 |
+| **个人密钥只留在你手里**：密钥仅存本机系统钥匙串（Mac / iPhone）、凭据管理器（Windows）或 Keystore（安卓），随时可分项清空。 | **绝不捆绑账号或偷偷切付费**：不含共享额度，不替你登录账号；Mac 本机订阅任务失败也不会自动回退到付费 API。 |
+| **MIT 开源免费，版本边界透明**：自写代码 MIT 开源可查，正式版、测试版、自签状态与未测项目全部如实标注。 | **绝不回避安全限制**：社区构建未经商店公证，敏感场景（密码框、支付信息、真实客户机密）请勿使用联网翻译。 |
+
+> 完整的数据流向、本地目录与一键清理说明见 [隐私与数据说明](PRIVACY.md)。Mac 还可按 [本机订阅接入说明](LOCAL_EDITORS.md) 使用已登录的 Antigravity 订阅工具（Codex、Claude Code 目前仅预留接口）；Windows / 安卓测试版采用轻量拼音词库，详见 [测试版源码、隐私与依赖](https://github.com/a632057588/SuiYi/tree/ports-v0.1.0-beta.1/Ports)。
+
+---
+
+## 下载与体验
+
+| 平台 | 当前状态 | 直接下载 | 上手与说明 |
+| --- | --- | --- | --- |
+| **macOS**（Apple 芯片 / Intel，macOS 15+） | **1.3.2 正式版** | [**下载 Mac · DMG**](https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg) | [Mac 快速开始](#mac-快速开始) · [版本说明](https://github.com/a632057588/SuiYi/releases/tag/mac-v1.3.2) |
+| **Windows**（x64，建议可还原 Win 11 试用） | **0.1.0 Beta 1 测试版** | [**下载 Windows · EXE**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe) | [Windows 测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/a632057588/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **Android**（Android 8+，ARM64 / x86_64） | **0.1.0 Beta 1 测试版** | [**下载安卓 · APK**](https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk) | [安卓测试版说明](#进阶配置与其他平台) · [测试说明](https://github.com/a632057588/SuiYi/releases/tag/ports-v0.1.0-beta.1) |
+| **iPhone**（iOS 18+） | **1.5.2 仅源码** | [Mac + Xcode 自签构建](#iphone-快速开始) | [iPhone 快速开始](#iphone-快速开始) |
+
+- **只打中文，无需注册。** Mac 可直接启用**苹果本机翻译**免费试译；需要 Helium / DeepSeek 网感改写，或在 Windows / 安卓上启用翻译，再[配置自己的 API 密钥](#翻译服务与-api-密钥)。
+- 下载上表对应设备的安装包即可，无需下载 Source code；可保留你原来的输入法。键盘能接收你用它输入的内容，请只启用信任的键盘，避开密码和真实客户资料。
+- **不想先装键盘？** 可直接在 [在线双语演示官网](https://a632057588.github.io/SuiYi/) 观看完整交互演示，或下载 [先体验.html](先体验.html) 用浏览器离线打开，零安装、零密钥体验「换个说法」与填入模拟草稿。
+
+---
+
+## 三分钟上手
 
 ### Mac 快速开始
 
-适用于 macOS 15 及以上，Apple 芯片和 Intel 电脑用同一个安装包。
+适用于 macOS 15 及以上，Apple 芯片与 Intel 电脑共用同一个安装包。
 
-1. 打开下载的 `.dmg`，把「随译社区版」拖到「应用程序」。推出磁盘映像，再从「应用程序」打开随译。
-2. 在「管理输入法」点 **安装并启用**。系统询问时，核对名称是「随译社区版」后再确认。
-3. 在屏幕右上角输入法菜单选「随译社区版」。打开备忘录，输入 `nihao`，按一次空格，看到「你好」就装好了。
+1. **拖入应用程序**：打开下载的 `.dmg`，将「随译社区版」拖到「应用程序」，推出磁盘映像后再从「应用程序」打开随译。
+2. **安装并启用**：在「管理输入法」点 **安装并启用**；系统询问时，核对名称是「随译社区版」后再确认。
+3. **试打一句**：在屏幕右上角输入法菜单选「随译社区版」，打开备忘录输入 `nihao` 按一次空格，看到「你好」就装好了。
 
-**第一次打不开？** Mac 版未经 Apple 公证。如果只提示无法验证开发者，请先核对下载来源。确认信任后，可到「系统设置 → 隐私与安全性」为随译点「仍要打开」。如果提示文件损坏或有恶意软件，请停止安装。[查看 Apple 说明](https://support.apple.com/zh-cn/102445)
+> **首次打不开？** Mac 社区版未经 Apple 公证。如果仅提示「无法验证开发者」，请先核对下载来源为 `a632057588/SuiYi` 官方 Releases；确认信任后，前往「系统设置 → 隐私与安全性」为随译点 **仍要打开**。若系统提示文件损坏或包含恶意软件，请立即停止安装。[查看 Apple 官方说明](https://support.apple.com/zh-cn/102445)
+>
+> **零密钥直接试翻译：** 打开随译（若停在管理页先点「完成」），进入「输入与翻译 → 翻译服务」，首选服务选 **苹果本机**，目标选 **英语**，点 **准备语言包** 下载后就能直接试译。需要 AI 网感改写时再[配置联网密钥](#翻译服务与-api-密钥)。
 
-**想直接试翻译？** 打开随译，如果看到管理页，先点「完成」。点「输入与翻译 → 翻译服务」。首选服务选「苹果本机」，目标选「英语」，点「准备语言包」，按提示下载后就能[试译](#从拼音到英文)。需要 AI 改写时再[配置联网翻译](#翻译服务)。
+### 四步从拼音到地道表达
 
-<details>
-<summary>Mac 找不到键盘、更新或卸载</summary>
+切到随译键盘，在空白文档里试打一句 **「我快到了」**。按默认设置，随译会先给出英文预览（如 `I’m almost there.`），满意后再按空格，只把选中的译文填进文档。
 
-- 找不到随译时，打开「系统设置 → 键盘 → 输入法 → 编辑」，点加号，在简体中文下找「随译社区版」。如果还没有，保留已装的程序，保存工作，下次登录 Mac 后回到管理页点「继续启用」。
-- 更新时打开「随译社区版 → 管理输入法 → 检查更新」。确认下载后会验证安装包，保留输入习惯。自动检查可关闭。
-- 卸载前先切回原来的输入法，在「管理输入法」点「卸载」。如果系统仍保留随译，按提示在键盘设置中选中「随译社区版」，点减号移除，再回到程序完成卸载。默认保留词库和设置。
-
-</details>
-
-### Windows 快速开始
-
-**测试版提示**　仅适用于 Windows x64，建议在可还原的 Windows 11 电脑上试用。这个 EXE 未做可信代码签名，也还没有在实体电脑验证。云端试打用的是同一份代码生成的另一款安装包。如果系统或公司策略拦截，请停止安装，保留安全防护。
-
-1. 双击下载的 `.exe`。确认来源可信后，按安装向导操作。安装需要管理员确认。
-2. 打开开始菜单，搜索 **随译设置**。打开后点「为当前用户启用随译」，确认添加。
-3. 打开记事本，按 **Win + 空格** 选「随译社区版」。输入 `nihao` 再按空格，看到「你好」就成功了。
-
-列表里没有随译？先到「设置 → 时间和语言 → 语言和区域」确认已添加简体中文，再回到「随译设置」启用。卸载前先切回其他输入法。要一并删除密钥，请先在「随译设置」点「移除所选密钥」。
-
-### 安卓快速开始
-
-适用于 Android 8 及以上的 ARM64 或 x86_64 设备。测试版使用开发签名，只在 Android 15 模拟器上试打过。若系统或单位策略禁止安装，请停止，不要关闭防护。
-
-1. 在安卓手机上下载并打开 `.apk`，按系统提示安装，再打开 **随译社区版**。
-2. 点「打开键盘设置」，在系统列表中启用「随译社区版」。返回随译，点「选择随译社区版」，再从列表里选中它。
-3. 点应用里的「试打一句」，输入 `nihao`，按空格选出「你好」。如果还是原来的键盘，回到上一步，检查是否已选中随译。
-
-## 翻译服务
-
-### 第一步　选一家服务，复制密钥
-
-**只需选一家。** API 密钥是服务商给你的一串专用字符。随译用它请求翻译，费用算在你自己的账号上。安装包不含共享额度。翻译和「换个说法」都可能收费，请先查看服务商的计费说明。
-
-- **DeepSeek**　登录 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys)，在 API keys 页面创建密钥。名称可以填「随译」，创建后复制完整密钥。[官方入门说明](https://api-docs.deepseek.com/zh-cn/)
-- **Google**　登录 [Google AI Studio](https://aistudio.google.com/apikey)，选择可用项目，创建并复制 API 密钥。如果页面没有项目，按[官方说明](https://ai.google.dev/gemini-api/docs/api-key?hl=zh-cn)创建或导入项目。
-
-**密钥只粘贴到随译的密钥栏。** 无需填写登录密码。不要把密钥发给别人，也不要把它拍进截图。
-
-### 第二步　在随译里保存并选用
-
-密钥和服务要对应。DeepSeek 的密钥选 **DeepSeek Flash**。Google 的密钥在 Mac 选 **Gemini Helium**，在 Windows 或安卓选 **Google Helium**。实际可用模型取决于你的账号。
-
-- **Mac**　打开「随译社区版 → 输入与翻译 → 翻译服务」。在「首选服务」选模型，粘贴密钥，点「保存到本机钥匙串」，再点右下角 **将…设为首选**。只改主窗口的「试用模型」不会改变系统输入法的首选。
-- **Windows**　从开始菜单打开「随译设置」，在「翻译服务」选模型，把密钥粘贴到「个人 API 密钥」，点 **保存并使用**。
-- **安卓**　打开「随译社区版」，往下滑到「3 联网翻译（可选）」。选模型，粘贴密钥，点 **保存并使用**，确认页面显示「当前使用」和你选的模型名。
-
-**保存后输入框空了？** 这是正常的。请用下面的例句试译。若请求失败，先核对密钥和服务是否匹配，再检查网络、余额和模型权限。Windows 和安卓已用模拟结果验证翻译流程，尚未实测真实联网翻译。
-
-## 从拼音到英文
-
-先选中随译键盘，在空白文档里试一句 **「我快到了」**。按默认设置，随译会先显示英文预览，例如 **I’m almost there.** 确认后只把选中的英文写进文档。
-
-| 操作 | Mac 和 Windows | 安卓 |
+| 步骤 | Mac / Windows | 安卓 |
 | --- | --- | --- |
-| 进入翻译 | 按 **Shift + 空格** | 点键盘上的「翻译」 |
-| 写中文 | 输入 `wokuaidaole`，按空格选词 | 输入拼音，点候选词 |
-| 看英文 | 确认中文选完了，再按一次空格 | 点「翻译整句」 |
-| 想换个说法 | Mac 点「换个说法」，Windows 按 Tab | 点「换个说法」 |
-| 填回输入框 | 看到想要的译文后按空格 | 点「填入译文」 |
+| **1. 进入翻译** | 按 `⇧ 空格`（Shift + 空格） | 点键盘上的「翻译」 |
+| **2. 敲全拼选中文** | 输入 `wokuaidaole`，按空格选词 | 输入拼音，点候选词 |
+| **3. 空格预览 · 换个说法** | 中文选完后再按一次空格预览；Mac 点「换个说法」，Windows 按 `Tab` | 点「翻译整句」；不满意点「换个说法」 |
+| **4. 确认填入** | 看到想要的版本后按空格填入 | 点「填入译文」 |
 
-电脑上轻按 Shift 切换中英文，再按 Shift + 空格进出翻译。联网模式下每次改写会生成一版，可以用左右箭头找回旧版，回看不重复请求。苹果本机翻译不提供 AI 改写。
+*电脑上轻按 `Shift` 切换中英文，再按 `⇧ 空格` 进出翻译。联网模式下每次「换个说法」都会保留历史版本，可用左右箭头回看且不重复请求；苹果本机翻译不提供 AI 改写。*
 
 ![外贸场景操作示意。原文的最早发货时间和无法保证到货的限制都保留在英文里。](docs/keyboard.svg)
 
-### 三个常见场景
+除了日常社交评论，随译同样覆盖外贸、客服等高频工作沟通：
 
 | 场景 | 你想说 | 英文示例 |
 | --- | --- | --- |
-| 外贸 | 300 件起订，报价不含运费。 | The minimum order is 300 units. Shipping is extra. |
-| 客服 | 收到退货申请了，核实完再回复你。 | We’ve received your return request. We’ll get back to you once we’ve checked the details. |
-| 社交 | 本来只想改个标题，结果把整篇都重写了！ | I went in to tweak the headline and somehow rewrote the whole thing! |
+| **外贸** | 300 件起订，报价不含运费。 | The minimum order is 300 units. Shipping is extra. |
+| **客服** | 收到退货申请了，核实完再回复你。 | We’ve received your return request. We’ll get back to you once we’ve checked the details. |
+| **社交** | 本来只想改个标题，结果把整篇都重写了！ | I went in to tweak the headline and somehow rewrote the whole thing! |
 
-Mac 和 iPhone 的「翻译偏好」可选自然、外贸、客服、社媒或忠实。示例仅供参考。发出前请核对金额、订单号、时区、交期和承诺。
+---
 
-## 离线体验
+## 进阶配置与其他平台
 
-只想看看怎么操作？下载 [先体验.html](先体验.html)，用浏览器打开。选一个场景，点「换个说法」，把喜欢的版本填入模拟草稿。页面使用预置例句，无需安装键盘、登录或提供密钥。
-
-## 隐私与平台差异
-
-- 中文拼音在本机处理。联网翻译会把当前句子和翻译要求交给所选服务商，改写还会附上本句的先前译文。苹果平台可选自动翻译，停顿、改字和重试可能产生额外费用。
-- Mac 和 iPhone 使用 Rime 全拼，密钥保存在本机钥匙串。Mac 系统输入法还可按[接入说明](LOCAL_EDITORS.md)使用已登录的 Antigravity 订阅工具。订阅与 API 额度可能不同，订阅失败不会自动转付费 API。Codex、Claude Code 目前只预留接口。[苹果平台隐私说明](PRIVACY.md)
-- Windows 和安卓测试版使用轻量拼音词库，暂不支持完整 Rime 排序、个人词库导入或同步。Windows 用系统凭据管理器保存密钥，安卓用系统 Keystore 保护密钥。[测试版源码、隐私与依赖](https://github.com/a632057588/SuiYi/tree/ports-v0.1.0-beta.1/Ports)
-
-## 把常用词带过来
-
-以下功能适用于 Mac 和 iPhone。
-
-- 在「资料与偏好」选择自己导出的中文词表，支持 TXT、TSV、简易 CSV、搜狗 SGPU 和 Apple 文字替换 plist。先预览再确认。[查看词表示例](examples/words.tsv)
-- Mac 可主动预览系统中文文字替换。每次新导入会替换上次导入。社区版不扫描其他应用账号，也不跨设备同步。
-- iPhone 支持按键偏移学习、滑动改字和手动校准。可在「触控和纠错」关闭自适应。英文表达偏好按工作与日常场景在本机分别统计。
-- 邮箱、电话等快捷资料由你手动填写。输入快捷码后先显示标签，选中再填入。输入 `bq` 可选常用表情。
-
-## iPhone 快速开始
-
-随译 iPhone 版 1.5.2 目前仅提供源码，需要用 Mac 和 Xcode 自行签名安装。
+需要配置密钥、导入个人词表、排查安装问题，或在 Windows / 安卓 / iPhone 上试用？按需展开对应说明即可：
 
 <details>
-<summary>展开 iPhone 构建和启用步骤</summary>
+<summary><strong>Mac 找不到键盘、检查更新与卸载</strong></summary>
 
-需要 iOS 18 或更新版本、Mac、Xcode、[uv](https://docs.astral.sh/uv/) 和已安装的 Python 3.10 或更新版本。先阅读[依赖说明](THIRD_PARTY.md)，再在项目根目录执行以下命令。
+- **找不到键盘**：打开「系统设置 → 键盘 → 输入法 → 编辑」，点加号，在简体中文下找「随译社区版」。如果还没有，保留已装的程序，保存工作，下次登录 Mac 后回到管理页点 **继续启用**。
+- **检查更新**：打开「随译社区版 → 管理输入法 → 检查更新」。管理应用首次引导后默认每天最多自动检查一次（可关闭），仅在你点击确认后下载并验证签名与安装包，更新时保留词库和设置。
+- **卸载**：先切回原来的输入法，在「管理输入法」点 **卸载**。若系统列表仍保留随译，按提示在键盘设置中选中「随译社区版」点减号移除，再回到程序完成卸载。默认保留词库与设置，也可按需选择清除。
+
+</details>
+
+<details>
+<summary><strong>Windows 0.1.0 Beta 1 测试版安装与安全提示</strong></summary>
+
+> **测试版提示**：仅适用于 Windows x64，建议在可还原的 Windows 11 电脑上试用。该 EXE 未做可信代码签名，也尚未在实体电脑验证（云端试打使用的是同一份代码生成的另一款安装包）。如果系统或公司策略拦截，请停止安装并保留安全防护。
+
+1. 双击下载的 `.exe`，确认来源为官方 Releases 后按向导安装（需要管理员确认）。
+2. 打开开始菜单搜索 **随译设置**，点 **为当前用户启用随译** 并确认添加。
+3. 打开记事本，按 **Win + 空格** 选「随译社区版」，输入 `nihao` 再按空格，看到「你好」即启用成功。
+
+列表里没有随译？先到「设置 → 时间和语言 → 语言和区域」确认已添加简体中文，再回「随译设置」启用。卸载前请先切回其他输入法；要一并删除密钥，请先在「随译设置」点 **移除所选密钥**。
+
+</details>
+
+<details>
+<summary><strong>安卓 0.1.0 Beta 1 测试版安装与安全提示</strong></summary>
+
+> **测试版提示**：适用于 Android 8 及以上 ARM64 / x86_64 设备。测试版使用开发签名，目前仅在 Android 15 模拟器上试打验证。若系统或单位策略禁止安装，请停止，不要关闭安全防护。
+
+1. 在安卓手机下载并打开 `.apk`，按系统提示安装，再打开 **随译社区版**。
+2. 点 **打开键盘设置**，在系统列表中启用「随译社区版」；返回随译点 **选择随译社区版** 并选中它。
+3. 点应用里的 **试打一句**，输入 `nihao` 按空格选出「你好」。若仍是原键盘，回到上一步确认是否已选中随译。
+
+</details>
+
+### 翻译服务与 API 密钥
+
+**只需选一家服务商。** API 密钥是你自己的专用凭证，翻译与「换个说法」的费用直接计入你自己的账号，安装包不含共享额度（苹果平台若开启自动翻译，停顿、改字与重试可能产生额外费用，请先查看服务商计费规则）。
+
+<details>
+<summary><strong>展开 DeepSeek / Google AI Studio（Helium）密钥获取与三端保存步骤</strong></summary>
+
+#### 第一步：创建并复制密钥
+
+- **DeepSeek**：登录 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys)，在 API keys 页面创建密钥（名称可填「随译」）并复制完整密钥。[官方入门说明](https://api-docs.deepseek.com/zh-cn/)
+- **Google（Helium）**：登录 [Google AI Studio](https://aistudio.google.com/apikey)，选择可用项目创建并复制 API 密钥。若页面没有项目，按 [官方说明](https://ai.google.dev/gemini-api/docs/api-key?hl=zh-cn) 创建或导入项目。
+
+> **安全提醒**：密钥只粘贴到随译的密钥栏，无需填写账号密码；不要把密钥发给别人，也不要拍进截图。
+
+#### 第二步：在随译里保存并设为首选
+
+密钥必须与服务对应：DeepSeek 密钥选 **DeepSeek Flash**；Google 密钥在 Mac 选 **Gemini Helium**，在 Windows 或安卓选 **Google Helium**（实际可用模型取决于你的账号）。
+
+- **Mac**：打开「随译社区版 → 输入与翻译 → 翻译服务」，在「首选服务」选模型，粘贴密钥，点 **保存到本机钥匙串**，再点右下角 **将…设为首选**。（只改主窗口的「试用模型」不会改变系统输入法的首选。）
+- **Windows**：从开始菜单打开「随译设置」，在「翻译服务」选模型，将密钥粘贴到「个人 API 密钥」，点 **保存并使用**。
+- **安卓**：打开「随译社区版」，滑到「3 联网翻译（可选）」，选模型、粘贴密钥并点 **保存并使用**，确认页面显示「当前使用」及对应模型名。
+
+**保存后输入框变空了？** 这是正常的保护行为。若请求失败，先核对密钥与服务是否匹配，再检查网络、余额和模型权限。*注：Windows 和安卓测试版已用模拟结果验证翻译流程，尚未实测真实联网翻译。*
+
+</details>
+
+<details>
+<summary><strong>把常用词表与快捷码带过来（Mac / iPhone：yx · dh · xm · dz · cy · bq）</strong></summary>
+
+以下能力适用于 Mac 与 iPhone，全部留在设备本机处理：
+
+- **导入中文词表**：在「资料与偏好」选择自己导出的词表，支持 TXT、TSV、简易 CSV、搜狗 SGPU 与 Apple 文字替换 plist，先预览再确认导入。[查看词表示例](examples/words.tsv)
+- **系统文字替换与范围**：Mac 可主动预览系统中文文字替换；每次新导入会替换上次导入。社区版不扫描其他应用账号，也不做跨设备同步。
+- **快捷资料与表情**：在设置中手动填写常用资料后，输入快捷码会先显示自定标签，选中后才填入正文本身，不读取通讯录：
+  - `yx` 邮箱 · `dh` 电话 · `xm` 姓名 · `dz` 地址 · `cy` 常用短语
+  - `bq`（或 `biaoqing`）选常用表情，支持按点击顺序置顶常用表情
+- **iPhone 触控与本机适应**：iPhone 支持按键偏移学习、滑动改字与手动校准，可在「触控和纠错」关闭自适应；英文表达偏好按工作与日常场景在本机分别统计。
+
+</details>
+
+### iPhone 快速开始
+
+随译 iPhone 版 **1.5.2** 目前仅提供源码，需要使用 Mac 与 Xcode 自行签名安装。
+
+<details>
+<summary><strong>展开 iPhone 1.5.2 源码构建与启用步骤</strong></summary>
+
+需要 iOS 18 或更新版本、Mac、Xcode、[uv](https://docs.astral.sh/uv/) 以及已安装的 Python 3.10 或更新版本。先阅读 [第三方依赖说明](THIRD_PARTY.md)，再在项目根目录执行：
 
 ```sh
 uv run --offline --no-project --no-python-downloads python -I -B prepare_ios.py --fetch
@@ -136,36 +206,54 @@ uv run --offline --no-project --no-python-downloads python -I -B prepare_ios.py 
 open SuiYi.xcodeproj
 ```
 
-1. 选择 **SuiYi** 方案，可先在模拟器试打。脚本通过 curl 下载并校验固定的 15 份 iOS 依赖。uv 自身使用离线模式。
-2. 真机安装需要自己的开发团队、唯一的 `SUIYI_ID` 和主应用与扩展共用的钥匙串组。在 Xcode 选择设备后运行。
-3. 到「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」添加「随译社区版」，长按地球键切换。只用中文输入时可以保持「允许完全访问」关闭。联网翻译需要用户主动开启此权限。
-4. 要用联网翻译，打开随译的「翻译」，点「DeepSeek」或「Helium」，填写对应密钥并点「保存到钥匙串」，回到上一级选「首选服务」。键盘上点「翻译」，选好中文后再次确认翻译。可左右滑动比较改写，选好后点「填入」。
+1. 选择 **SuiYi** 方案，可先在模拟器试打。脚本会通过 curl 下载并校验固定的 15 份 iOS 依赖，`uv` 自身运行于离线模式。
+2. 真机安装需要配置自己的开发团队、唯一的 `SUIYI_ID`，以及主应用与键盘扩展共用的钥匙串组；在 Xcode 选择真机设备后运行。
+3. 前往「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」添加「随译社区版」，长按地球键切换。只打中文时可保持「允许完全访问」关闭；使用联网翻译需用户主动开启该权限。
+4. 启用联网翻译：打开随译的「翻译」，点 **DeepSeek** 或 **Helium** 填写对应密钥并点 **保存到钥匙串**，返回上一级设为「首选服务」。在键盘点「翻译」，选好中文后再次确认翻译，可左右滑动比较改写，选好后点 **填入**。
 
 </details>
 
-## 参与开发
-
-SuiYi is a Pinyin keyboard for Mac, Windows, Android and iPhone. Write in Chinese, compare English rewrites and insert the one you choose.
-
-遇到问题可以[提交反馈](https://github.com/a632057588/SuiYi/issues)。请说明设备、版本、虚构的试打例句、预期与实际结果。**请勿提交真实聊天、客户资料、词库备份、订单或密钥**。
-
-[构建与测试](TESTING.md) · [本机订阅接口](LOCAL_EDITORS.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md)
-
-`Shared` 包含输入状态、纠错、个性化与翻译。Mac 端使用 `Mac` 和 `IME`，iOS 端使用 `App` 和 `Keyboard`。`RimeKit` 连接 Swift 与 Rime。普通编译不需要 XcodeGen，修改项目结构时请同步更新 `project.yml` 和工程文件。
-
 <details>
-<summary>在 Mac 上从源码构建</summary>
+<summary><strong>在 Mac 上从源码构建（含代码目录结构）</strong></summary>
 
-安装完整 Xcode，进入包含 `BuildMac.command` 的项目目录执行
+安装完整 Xcode，进入包含 `BuildMac.command` 的仓库根目录执行：
 
 ```sh
 zsh BuildMac.command
 ```
 
-首次构建从 Rime 官方 GitHub 下载固定版本并校验，后续可离线复用。脚本生成 `dist/SuiYi-Community-Mac.dmg`，不注册系统输入法。[使用说明](CommunityGuide.html)
+首次构建会从 Rime 官方 GitHub 下载固定版本并校验 SHA-256，后续可离线复用。脚本生成 `dist/SuiYi-Community-Mac.dmg`，不会自动注册系统输入法。[查看 Mac 试用指南](CommunityGuide.html)
+
+**仓库结构速览**：
+- `Shared`：输入状态、纠错、个性化与翻译核心逻辑
+- `Mac` / `IME`：macOS 管理应用与系统输入法扩展
+- `App` / `Keyboard`：iOS 主应用与键盘扩展
+- `RimeKit`：Swift 与 Rime 的桥接层
+
+普通编译不需要 XcodeGen；如修改工程结构，请同步更新 `project.yml` 与 Xcode 工程文件。
 
 </details>
 
-## 许可
+---
 
-随译自写代码采用 [MIT](LICENSE)。万象词典与语法数据适用 CC BY 4.0，Rime 引擎与其他依赖保留各自许可。再分发前请阅读[第三方来源、署名和加工说明](THIRD_PARTY.md)。
+## 关注作者与参与开源
+
+- **关注作者 X**：[**@DrLewisAI**](https://x.com/DrLewisAI) — 获取随译最新进展、功能讨论与日常交流
+- **在线演示**：[中文官网](https://a632057588.github.io/SuiYi/) · [English Live Demo](https://a632057588.github.io/SuiYi/?lang=en)
+- **问题反馈**：欢迎提交 [GitHub Issues](https://github.com/a632057588/SuiYi/issues)，请写明设备、版本、**虚构的试打例句**、预期与实际结果。**请勿提交真实聊天、客户资料、词库备份、订单或 API 密钥。**
+
+**项目文档**：[隐私说明](PRIVACY.md) · [构建与测试](TESTING.md) · [本机订阅接入](LOCAL_EDITORS.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md) · [第三方组件与署名](THIRD_PARTY.md) · [离线演示](先体验.html)
+
+> **About SuiYi (English)**: SuiYi is an open-source Pinyin and cross-language keyboard for macOS, Windows, Android, and iPhone — type naturally in your own language, preview and rephrase native-sounding replies, and stay in full control of your privacy and API keys.
+>
+> Explore the interactive bilingual showcase at **[a632057588.github.io/SuiYi/?lang=en](https://a632057588.github.io/SuiYi/?lang=en)** and follow the author on X at **[@DrLewisAI](https://x.com/DrLewisAI)**.
+
+---
+
+## 许可与致谢
+
+随译自写代码采用 [MIT](LICENSE) 许可。Rime 引擎（`librime`）与 `librime-octagram` 各自保留 **BSD** 许可，万象词典与语法数据适用 **CC BY 4.0** 许可。再分发前请阅读 [第三方来源、署名和加工说明](THIRD_PARTY.md)。
+
+---
+
+<p align="center"><sub>让语言不再成为情绪的阻隔——装好随译，像自己一样去聊。</sub></p>

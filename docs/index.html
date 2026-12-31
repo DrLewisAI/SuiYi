@@ -1,0 +1,4007 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="随译 · SuiYi：跨越语言障碍，无缝表达情绪。面向 TikTok、X、YouTube、Reddit、Instagram、Facebook 即时交流的开源免费输入法。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300594c'/%3E%3Cstop offset='100%25' stop-color='%23007f6c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M16 10h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H20l-6 4.5a1 1 0 0 1-1.6-.8V37.6A9 9 0 0 1 7 29V19a9 9 0 0 1 9-9Z' fill='%23fbfbf7'/%3E%3Ctext x='24' y='29' text-anchor='middle' font-size='18' font-weight='700' fill='%2300594c' font-family='PingFang SC,sans-serif'%3E%E6%96%87%3C/text%3E%3Cpath d='M34 25h14a9 9 0 0 1 9 9v10a9 9 0 0 1-5.4 8.2v4.3a1 1 0 0 1-1.6.8L44 53H34a9 9 0 0 1-9-9V34a9 9 0 0 1 9-9Z' fill='%23ccf089' stroke='%2300594c' stroke-width='2.6'/%3E%3Ctext x='41' y='45' text-anchor='middle' font-size='19' font-weight='800' fill='%23004c41' font-family='Georgia,serif'%3EA%3C/text%3E%3C/svg%3E">
+  <title>随译 · SuiYi — 跨越语言，直接聊出母语人味</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --surface-soft: #f7f8fa;
+      --surface-card: #f6f7f9;
+      --footer-bg: #f7f8fb;
+      --obsidian: #111317;
+      --obsidian-2: #18191c;
+      --dark: #15171a;
+      --ink: #141619;
+      --ink-2: #2b2d33;
+      --muted: #5f636b;
+      --subtle: #8d919b;
+      --line: #e4e7f0;
+      --line-soft: #ebedf3;
+      --jade: #00766b;
+      --jade-deep: #005b52;
+      --jade-bright: #10a38e;
+      --jade-tint: rgba(0, 118, 107, 0.08);
+      --sprout: #ccf089;
+      --r-lg: 40px;
+      --r-vid: 32px;
+      --r-md: 22px;
+      --r-btn: 12px;
+      --shadow-soft: 0 1px 2px rgba(13, 16, 23, 0.04), 0 10px 28px -12px rgba(13, 16, 23, 0.09);
+      --shadow-card: 0 1px 2px rgba(13, 15, 20, 0.05), 0 18px 44px -16px rgba(13, 15, 20, 0.16);
+      --shadow-hover: 0 2px 6px rgba(13, 15, 20, 0.05), 0 24px 52px -18px rgba(13, 15, 20, 0.18);
+      --font: "PingFang SC", "SF Pro Display", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font: 16px/1.55 var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--jade-bright);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .wrap-wide {
+      max-width: 1392px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .mobile-br { display: none; }
+
+    section[id] { scroll-margin-top: 76px; }
+
+    /* Scroll Reveal */
+    .reveal-ready [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.62s var(--ease), transform 0.62s var(--ease);
+    }
+
+    .reveal-ready [data-reveal].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-ready [data-reveal][data-delay="1"] { transition-delay: 0.06s; }
+    .reveal-ready [data-reveal][data-delay="2"] { transition-delay: 0.12s; }
+    .reveal-ready [data-reveal][data-delay="3"] { transition-delay: 0.18s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal-ready [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .marquee-track { animation: none !important; }
+      .hero-pill-dot { animation: none !important; }
+    }
+
+    /* Sticky Header — Refined Bageshuo 3-Column Glass Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid transparent;
+      transition: background 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom-color: rgba(228, 231, 240, 0.85);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.045);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      justify-self: start;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex: none;
+      box-shadow: 0 3px 10px -2px rgba(0, 91, 82, 0.28);
+      transition: transform 0.24s var(--ease);
+    }
+
+    .brand:hover .brand-mark { transform: scale(1.04); }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.12;
+    }
+
+    .brand-text strong {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+      color: var(--ink);
+    }
+
+    .brand-text span {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.35px;
+      margin-top: 2px;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-center a {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-center a:hover {
+      color: var(--jade);
+      background: rgba(0, 118, 107, 0.055);
+    }
+
+    .nav-center a.is-active {
+      color: var(--jade-deep);
+      background: rgba(0, 118, 107, 0.085);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      gap: 2px;
+      flex: none;
+    }
+
+    .lang-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s var(--ease), color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover { color: var(--ink); }
+
+    .lang-btn.is-active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .ms-lang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px 12px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .ms-lang-row .lang-switch {
+      background: rgba(255, 255, 255, 0.7);
+      height: 38px;
+    }
+
+    .ms-lang-row .lang-btn {
+      min-width: 46px;
+      height: 30px;
+    }
+
+    html[lang="en"] .hero h1 {
+      letter-spacing: -2px;
+      line-height: 1.09;
+    }
+
+    html[lang="en"] .video-split {
+      grid-template-columns: 356px minmax(0, 1fr);
+    }
+
+    html[lang="en"] .video-copy .h2 {
+      font-size: clamp(28px, 3.2vw, 40px);
+      line-height: 1.15;
+    }
+
+    html[lang="en"] .h2 {
+      letter-spacing: -1.35px;
+      line-height: 1.14;
+    }
+
+    html[lang="en"] .fcard h3 {
+      letter-spacing: -0.55px;
+      line-height: 1.2;
+    }
+
+    html[lang="en"] .final-banner h2 {
+      letter-spacing: -1.2px;
+    }
+
+    html[lang="en"] .brand-text span {
+      letter-spacing: 0.1px;
+    }
+
+    html[lang="en"] .nav-center a {
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--r-btn);
+      background: var(--obsidian);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s var(--ease), background 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: #23272e;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -6px rgba(17, 19, 23, 0.34);
+    }
+
+    .nav-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: var(--r-btn);
+      background: #fff;
+      border: 1px solid #d5dbe6;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: transform 0.18s var(--ease), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .nav-x:hover {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba(17, 19, 23, 0.3);
+    }
+
+    .nav-x svg { flex: none; }
+
+    .nav-menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      transition: background 0.18s ease;
+    }
+
+    .nav-menu-btn:hover { background: #eceef3; }
+
+    /* Mobile Navigation Sheet */
+    .mobile-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      pointer-events: none;
+    }
+
+    .mobile-sheet.is-open {
+      display: block;
+      pointer-events: auto;
+    }
+
+    .mobile-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 15, 20, 0.44);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.24s var(--ease);
+    }
+
+    .mobile-sheet.is-open .mobile-sheet-backdrop { opacity: 1; }
+
+    .mobile-sheet-panel {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 16px 16px 18px;
+      box-shadow: 0 24px 60px rgba(12, 16, 27, 0.26);
+      border: 1px solid var(--line);
+      transform: translateY(-16px) scale(0.98);
+      opacity: 0;
+      transition: transform 0.28s var(--ease-spring), opacity 0.22s ease;
+    }
+
+    .mobile-sheet.is-open .mobile-sheet-panel {
+      transform: none;
+      opacity: 1;
+    }
+
+    .ms-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .ms-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .ms-links {
+      display: grid;
+      gap: 4px;
+      padding: 10px 0 12px;
+    }
+
+    .ms-links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: background 0.16s ease;
+    }
+
+    .ms-links a:hover, .ms-links a:active { background: var(--surface); }
+
+    .ms-links a span {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .ms-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #11151c 0%, #0d2a26 100%);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 650;
+      box-shadow: 0 10px 24px -8px rgba(0, 118, 107, 0.45);
+    }
+
+    /* Section 1: Hero */
+    .hero {
+      position: relative;
+      padding: 68px 0 54px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 56%, var(--surface-soft) 100%),
+        radial-gradient(640px 300px at 50% 6%, rgba(16, 163, 142, 0.065) 0%, transparent 70%),
+        radial-gradient(760px 340px at 50% 100%, rgba(0, 118, 107, 0.08) 0%, rgba(0, 118, 107, 0.01) 56%, transparent 74%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 68% 58% at 50% 24%, #000 0%, transparent 76%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 58% at 50% 24%, #000 0%, transparent 76%);
+      pointer-events: none;
+    }
+
+    .hero .wrap { position: relative; z-index: 1; }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 5px 14px;
+      margin-bottom: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 118, 107, 0.16);
+      box-shadow: 0 2px 10px rgba(0, 118, 107, 0.06);
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--jade-deep);
+      letter-spacing: 0.15px;
+      line-height: 1.3;
+    }
+
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+      background: var(--jade-bright);
+      box-shadow: 0 0 0 3px rgba(16, 163, 142, 0.22);
+      animation: pulse-dot 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 163, 142, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 163, 142, 0.08); }
+    }
+
+    .hero h1 {
+      margin: 0 auto;
+      max-width: 820px;
+      font-size: clamp(34px, 5.2vw, 58px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -1.8px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .hero-sub {
+      margin: 16px auto 0;
+      max-width: 780px;
+      font-size: clamp(16px, 1.9vw, 20px);
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: -0.2px;
+      text-wrap: balance;
+    }
+
+    .hero-cta-wrap {
+      margin-top: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-tagline {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      letter-spacing: 0.15px;
+      margin-bottom: 13px;
+      opacity: 0.8;
+    }
+
+    .hero-cta-row {
+      display: inline-flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-dl {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 282px;
+      height: 68px;
+      padding: 0 18px 0 24px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #11161f 0%, #0b1414 54%, #0c2e29 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      box-shadow:
+        0 20px 46px -12px rgba(0, 118, 107, 0.44),
+        0 8px 22px rgba(12, 16, 27, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s ease;
+    }
+
+    .hero-dl::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: radial-gradient(200px 90px at 80% 100%, rgba(16, 163, 142, 0.58), transparent 72%);
+      pointer-events: none;
+    }
+
+    .hero-dl::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s var(--ease);
+      pointer-events: none;
+    }
+
+    .hero-dl:hover {
+      transform: translateY(-2px);
+      border-color: rgba(204, 240, 137, 0.34);
+      box-shadow:
+        0 26px 56px -12px rgba(0, 140, 124, 0.56),
+        0 12px 28px rgba(12, 16, 27, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .hero-dl:hover::after { left: 120%; }
+
+    .hero-dl:active { transform: translateY(0) scale(0.99); }
+
+    .hero-dl-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+    }
+
+    .hero-dl-ico {
+      width: 24px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .hero-dl-text strong {
+      display: block;
+      font-size: 17.5px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: 0.15px;
+    }
+
+    .hero-dl-text span {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.74);
+      margin-top: 2px;
+    }
+
+    .hero-dl-badge {
+      position: relative;
+      z-index: 1;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36);
+      transform: rotate(4deg);
+      transition: transform 0.28s var(--ease);
+      flex: none;
+    }
+
+    .hero-dl:hover .hero-dl-badge {
+      transform: rotate(0deg) scale(1.06);
+    }
+
+    .hero-follow {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 244px;
+      height: 68px;
+      padding: 0 20px 0 16px;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafb 100%);
+      border: 1.5px solid #d5dbe6;
+      color: var(--ink);
+      text-align: left;
+      box-shadow:
+        0 14px 32px -14px rgba(15, 23, 42, 0.14),
+        0 2px 6px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s ease, background 0.24s ease;
+    }
+
+    .hero-follow:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 118, 107, 0.55);
+      background: #ffffff;
+      box-shadow:
+        0 20px 42px -14px rgba(0, 118, 107, 0.26),
+        0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .hero-follow:active { transform: translateY(0) scale(0.99); }
+
+    .hero-follow-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--obsidian);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: 0 6px 14px -4px rgba(17, 19, 23, 0.36);
+      transition: background 0.22s ease, transform 0.24s var(--ease);
+    }
+
+    .hero-follow:hover .hero-follow-ico {
+      background: var(--jade-deep);
+      transform: scale(1.04);
+    }
+
+    .hero-follow-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .hero-follow-text strong {
+      font-size: 16px;
+      font-weight: 680;
+      color: var(--ink);
+      letter-spacing: -0.15px;
+      white-space: nowrap;
+    }
+
+    .hero-follow-text span {
+      font-size: 12px;
+      color: var(--jade-deep);
+      font-weight: 550;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .hero-platforms {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .hero-platforms a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 4px 14px;
+      transition: color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hero-platforms a:hover { color: var(--jade); }
+
+    .hero-platforms a + a {
+      position: relative;
+    }
+
+    .hero-platforms a + a::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 1px;
+      height: 12px;
+      transform: translateY(-50%);
+      background: var(--line);
+    }
+
+    /* 4 Focused Core Values */
+    .pillars {
+      max-width: 1032px;
+      margin: 50px auto 0;
+      padding: 28px 8px 4px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      text-align: left;
+    }
+
+    .pillar {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      flex: 0 1 auto;
+      transition: background 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .pillar:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .pillar > .pillar-ico {
+      width: 40px;
+      height: 40px;
+      margin-top: 0;
+      border-radius: 12px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--jade-deep);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line-soft);
+      box-shadow: 0 3px 10px -4px rgba(0, 118, 107, 0.18);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pillar > .pillar-ico svg {
+      display: block;
+      flex: none;
+    }
+
+    .pillar:hover > .pillar-ico {
+      background: var(--jade-tint);
+      border-color: rgba(0, 118, 107, 0.2);
+      color: var(--jade);
+    }
+
+    .pillar > div strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.28;
+    }
+
+    html[lang="en"] .pillar > div strong {
+      white-space: nowrap;
+      font-size: 14.5px;
+    }
+
+    html[lang="en"] .pillars {
+      padding: 28px 0 4px;
+      gap: 14px;
+    }
+
+    html[lang="en"] .pillar {
+      padding: 12px 10px;
+      gap: 11px;
+    }
+
+    .pillar > div span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Social App Marquee Strip */
+    .strip {
+      background: var(--surface-soft);
+      padding: 20px 0 42px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(228, 231, 240, 0.55);
+    }
+
+    .strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .strip-head::before,
+    .strip-head::after {
+      content: "";
+      width: 92px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #d4d9e5);
+    }
+
+    .strip-head::after {
+      background: linear-gradient(90deg, #d4d9e5, transparent);
+    }
+
+    .marquee {
+      position: relative;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: max-content;
+      animation: scroll-x 36s linear infinite;
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    @keyframes scroll-x {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .app-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 15px 0 10px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #e9ecf3;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--ink-2);
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease), border-color 0.18s ease;
+    }
+
+    .app-chip:hover {
+      transform: translateY(-1px);
+      border-color: #d6dce9;
+    }
+
+    .app-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      flex: none;
+    }
+
+    /* Tactile Micro-Interactive "人味一句试看" Strip */
+    .taste-section {
+      padding: 52px 0 0;
+      background: var(--bg);
+    }
+
+    .taste-shell {
+      background: var(--surface);
+      border: 1px solid rgba(17, 24, 39, 0.055);
+      border-radius: 28px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .taste-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .taste-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .taste-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 118, 107, 0.1);
+      color: var(--jade-deep);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .taste-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .taste-pill {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 550;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--ease), box-shadow 0.18s ease;
+    }
+
+    .taste-pill:hover {
+      border-color: rgba(0, 118, 107, 0.35);
+      color: var(--jade-deep);
+    }
+
+    .taste-pill.is-active {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.42);
+    }
+
+    .taste-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      padding: 12px 14px 12px 18px;
+      border-radius: 18px;
+      background:
+        radial-gradient(320px 140px at 82% 50%, rgba(16, 163, 142, 0.18), transparent 72%),
+        var(--obsidian);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .taste-flow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+      flex-wrap: wrap;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease);
+    }
+
+    .taste-flow.is-switching {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    .taste-src {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .taste-lang {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .taste-in {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.76);
+      font-weight: 500;
+    }
+
+    .taste-arrow {
+      color: var(--sprout);
+      font-size: 14px;
+      flex: none;
+      opacity: 0.9;
+    }
+
+    .taste-out {
+      font-size: 15.5px;
+      font-weight: 650;
+      color: #f4fff9;
+      letter-spacing: -0.1px;
+    }
+
+    .taste-alt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--sprout);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+      transition: background 0.16s ease, transform 0.16s var(--ease), border-color 0.16s ease;
+    }
+
+    .taste-alt-btn:hover {
+      background: rgba(16, 163, 142, 0.22);
+      border-color: rgba(204, 240, 137, 0.36);
+    }
+
+    .taste-alt-btn:active { transform: scale(0.96); }
+
+    .taste-alt-btn svg {
+      transition: transform 0.35s var(--ease);
+    }
+
+    .taste-alt-btn.is-spun svg {
+      transform: rotate(180deg);
+    }
+
+    /* Section 2: Main Mobile Social Video Showcase */
+    .video-section {
+      padding: 72px 0 56px;
+      background: var(--bg);
+    }
+
+    .video-split {
+      display: grid;
+      grid-template-columns: 316px minmax(0, 1fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--jade);
+      margin-bottom: 10px;
+      letter-spacing: 0.1px;
+    }
+
+    .h2 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -1.4px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .video-copy p {
+      margin: 16px 0 0;
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.68;
+      text-wrap: pretty;
+    }
+
+    .video-hint {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Unified Premium Video Frame & Obsidian Glass Controls */
+    .video-frame,
+    .bento-media {
+      position: relative;
+      overflow: hidden;
+      background: var(--obsidian);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .video-frame {
+      border-radius: var(--r-vid);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(17, 24, 39, 0.09);
+      aspect-ratio: 16 / 9;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+
+    .video-frame:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .video-frame video,
+    .bento-media video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .vid-expand-top {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(15, 18, 24, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      font-weight: 550;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s var(--ease), border-color 0.2s ease;
+    }
+
+    .vid-expand-top::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+    }
+
+    .video-frame:hover .vid-expand-top,
+    .bento-media:hover .vid-expand-top,
+    .vid-expand-top:focus-visible {
+      opacity: 1;
+    }
+
+    .vid-expand-top:hover {
+      background: rgba(0, 118, 107, 0.88);
+      border-color: rgba(204, 240, 137, 0.45);
+      transform: scale(1.03);
+    }
+
+    .vid-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 14px;
+      background: rgba(15, 18, 24, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease);
+    }
+
+    .video-frame:hover .vid-dock,
+    .video-frame:focus-within .vid-dock,
+    .video-frame.is-paused .vid-dock,
+    .bento-media:hover .vid-dock,
+    .bento-media:focus-within .vid-dock,
+    .bento-media.is-paused .vid-dock {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    @media (hover: none) {
+      .video-frame:hover .vid-dock,
+      .bento-media:hover .vid-dock {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(4px);
+      }
+      .video-frame.is-paused .vid-dock,
+      .bento-media.is-paused .vid-dock {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+      .video-frame:hover .vid-hairline,
+      .bento-media:hover .vid-hairline {
+        opacity: 1;
+      }
+      .video-frame.is-paused .vid-hairline,
+      .bento-media.is-paused .vid-hairline {
+        opacity: 0;
+      }
+      .vid-expand-top {
+        opacity: 0.9;
+      }
+      .vid-btn {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    .vid-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex: none;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .vid-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--sprout);
+    }
+
+    .vid-scrub {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .vid-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      transition: height 0.15s ease;
+    }
+
+    .vid-scrub:hover .vid-track { height: 6px; }
+
+    .vid-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--jade-bright), var(--sprout));
+    }
+
+    .vid-time {
+      font: 500 11px/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.78);
+      white-space: nowrap;
+      flex: none;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .vid-hairline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .vid-hairline i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--jade-bright), var(--sprout));
+    }
+
+    .video-frame:hover .vid-hairline,
+    .video-frame.is-paused .vid-hairline,
+    .bento-media:hover .vid-hairline,
+    .bento-media.is-paused .vid-hairline {
+      opacity: 0;
+    }
+
+    /* Section 3: Core Capabilities Bento */
+    .features {
+      padding: 84px 0 40px;
+      background: var(--bg);
+    }
+
+    .section-head {
+      margin-bottom: 34px;
+    }
+
+    .bento-row {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bento-row.row-1 { grid-template-columns: 1.38fr 1fr; }
+    .bento-row.row-2 { grid-template-columns: 1fr 1.38fr; }
+
+    .fcard {
+      background: linear-gradient(180deg, #f6f7f9 0%, #f1f3f6 100%);
+      border: 1px solid rgba(17, 24, 39, 0.055);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 468px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s ease;
+    }
+
+    .fcard:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 118, 107, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 44px -22px rgba(13, 18, 28, 0.14);
+    }
+
+    .fcard-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--jade);
+      margin-bottom: 7px;
+    }
+
+    .fcard h3 {
+      margin: 0;
+      font-size: clamp(21px, 2.25vw, 27px);
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.65px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .fcard p {
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.62;
+      text-wrap: pretty;
+    }
+
+    .bento-media {
+      border-radius: var(--r-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 32px -12px rgba(10, 14, 22, 0.36);
+    }
+
+    .bento-media.wide { aspect-ratio: 960 / 560; }
+    .bento-media.compact { aspect-ratio: 720 / 560; }
+
+    /* Section 4: Privacy & Open Source */
+    .privacy {
+      padding: 96px 0 72px;
+      background: var(--bg);
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 332px minmax(0, 1fr);
+      gap: 68px;
+      align-items: center;
+    }
+
+    .acc {
+      margin-top: 30px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .acc-item {
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .acc-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 15px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: left;
+      transition: color 0.16s ease;
+    }
+
+    .acc-btn:hover { color: var(--jade-deep); }
+
+    .acc-chev {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      transition: transform 0.28s var(--ease), color 0.2s ease;
+      flex: none;
+    }
+
+    .acc-item.open .acc-chev {
+      transform: rotate(180deg);
+      color: var(--jade);
+    }
+
+    .acc-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s var(--ease);
+    }
+
+    .acc-item.open .acc-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .acc-panel-inner {
+      overflow: hidden;
+    }
+
+    .acc-body {
+      padding: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.66;
+    }
+
+    .privacy-visual {
+      position: relative;
+      border-radius: 28px;
+      background:
+        radial-gradient(480px 260px at 50% 0%, rgba(16, 163, 142, 0.28), transparent 68%),
+        linear-gradient(155deg, #14181f 0%, #0d1015 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 38px 34px;
+      color: #fff;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .pv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.56);
+      font-family: var(--mono);
+      margin-bottom: 26px;
+    }
+
+    .pv-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(16, 163, 142, 0.16);
+      border: 1px solid rgba(16, 163, 142, 0.38);
+      color: #82f5dd;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .pv-nodes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pv-node {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 20px 18px;
+      transition: background 0.24s var(--ease), border-color 0.24s var(--ease), transform 0.24s var(--ease);
+    }
+
+    .pv-node.highlight {
+      background: rgba(16, 163, 142, 0.13);
+      border-color: rgba(16, 163, 142, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -14px rgba(16, 163, 142, 0.5);
+    }
+
+    .pv-step {
+      font: 600 11px/1 var(--mono);
+      color: #7ef2d9;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .pv-node strong {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .pv-node span {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.56;
+    }
+
+    .pv-foot {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .pv-foot a {
+      color: var(--sprout);
+      font-weight: 550;
+      transition: opacity 0.16s ease;
+    }
+
+    .pv-foot a:hover { opacity: 0.85; }
+
+    /* Section 5: Bottom Dark Download Banner */
+    .downloads {
+      padding: 20px 0 76px;
+    }
+
+    .final-banner {
+      position: relative;
+      border-radius: var(--r-lg);
+      padding: 72px 32px 54px;
+      text-align: center;
+      color: #fff;
+      background:
+        radial-gradient(ellipse 500px 340px at 50% 0%, rgba(16, 163, 142, 0.34) 0%, rgba(20, 42, 42, 0.28) 48%, rgba(24, 25, 28, 0) 76%),
+        var(--obsidian-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .final-banner h2 {
+      margin: 0 auto;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -1.3px;
+      color: #fff;
+      text-wrap: balance;
+    }
+
+    .final-sub {
+      margin: 14px auto 0;
+      font-size: 15.5px;
+      color: #9ca0a8;
+      text-wrap: balance;
+    }
+
+    .dl-groups {
+      max-width: 584px;
+      margin: 36px auto 0;
+      text-align: left;
+    }
+
+    .dl-label {
+      font-size: 12px;
+      font-weight: 550;
+      color: #8b8f98;
+      margin: 0 0 10px 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .dl-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dl-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .dl-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 68px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: #27292e;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #fff;
+      transition: transform 0.2s var(--ease), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dl-tile:hover {
+      transform: translateY(-2px);
+      background: #32353c;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .dl-tile.primary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #fff;
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    .dl-tile.primary:hover {
+      background: #f3f7f6;
+      border-color: var(--sprout);
+    }
+
+    .dl-tile strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.22;
+    }
+
+    .dl-tile > div span {
+      display: block;
+      font-size: 12px;
+      color: #9ca0a8;
+      margin-top: 2px;
+    }
+
+    .dl-tile.primary > div span { color: #565b64; }
+
+    .dl-tile.compact {
+      min-height: 62px;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .dl-tile.compact strong { font-size: 14.5px; }
+    .dl-tile.compact > div span { font-size: 11.5px; }
+
+    .dl-tile .dl-badge {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 118, 107, 0.12);
+      color: var(--jade-deep);
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .dl-tile.primary .dl-badge { display: inline-block; }
+
+    .final-note {
+      margin: 28px auto 0;
+      max-width: 660px;
+      font-size: 12.5px;
+      color: #828690;
+      line-height: 1.68;
+      text-wrap: pretty;
+    }
+
+    .final-note a {
+      color: #c2ccd6;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+
+    .final-note a:hover { color: #fff; }
+
+    /* Footer */
+    .site-footer {
+      background: var(--footer-bg);
+      border-top: 1px solid var(--line-soft);
+      padding: 40px 0 38px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--ink-2);
+      font-weight: 500;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.16s ease;
+    }
+
+    .footer-links a:hover { color: var(--jade); }
+
+    .social-x-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease), box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .social-x-pill:hover {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba(17, 19, 23, 0.34);
+    }
+
+    .social-x-pill svg { flex: none; }
+
+    .ms-links a.ms-social {
+      color: var(--ink);
+    }
+
+    .ms-social-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+
+    /* Sleek Dark Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 11, 15, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease), visibility 0.24s ease;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lb-dialog {
+      width: min(1140px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: scale(0.96) translateY(10px);
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .lightbox.is-open .lb-dialog {
+      transform: none;
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #fff;
+    }
+
+    .lb-meta strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.2px;
+    }
+
+    .lb-meta span {
+      display: block;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 2px;
+    }
+
+    .lb-close-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+
+    .lb-esc {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.6);
+      font: 500 11px/1 var(--mono);
+    }
+
+    .lb-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transition: background 0.16s ease, transform 0.16s var(--ease);
+    }
+
+    .lb-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.04);
+    }
+
+    .lb-stage {
+      position: relative;
+      width: min(100%, calc(74vh * var(--lb-ratio-num, 1.7778)));
+      aspect-ratio: var(--lb-ratio, 16 / 9);
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0c0e12;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      cursor: pointer;
+    }
+
+    .lb-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .lb-rate {
+      min-width: 46px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+      font: 600 11.5px/1 var(--mono);
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .lb-rate:hover {
+      background: rgba(16, 163, 142, 0.28);
+      color: var(--sprout);
+    }
+
+    /* Mobile Floating Quick Bar (shows only when scrolled past hero on small viewports) */
+    .mobile-bar {
+      display: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .nav-x-label { display: none; }
+      .nav-x { width: 40px; padding: 0; }
+      .pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 28px 0 4px; gap: 14px; }
+      .video-split, html[lang="en"] .video-split { grid-template-columns: 1fr; gap: 26px; }
+      .bento-row.row-1, .bento-row.row-2 { grid-template-columns: 1fr; }
+      .fcard { min-height: auto; border-radius: 30px; padding: 24px; }
+      .privacy-grid { grid-template-columns: 1fr; gap: 36px; }
+      .pv-nodes { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap, .wrap-wide { padding: 0 16px; }
+      .mobile-br { display: inline; }
+
+      .site-header { height: 60px; }
+      .header-inner { padding: 0 12px; grid-template-columns: 1fr auto; gap: 8px; }
+      .nav-center { display: none; }
+      .brand { gap: 8px; min-width: 0; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand-text strong { font-size: 15.5px; }
+      .brand-text span { font-size: 10px; }
+      .header-actions { gap: 6px; }
+      .nav-x { width: 40px; height: 40px; padding: 0; border-radius: 11px; }
+      .nav-x-label { display: none; }
+      .lang-switch { height: 40px; padding: 3px; border-radius: 11px; }
+      .lang-btn { min-width: 28px; height: 32px; padding: 0 7px; font-size: 12px; }
+      .nav-cta { display: none; }
+      .nav-menu-btn { display: inline-flex; width: 40px; height: 40px; }
+
+      .hero { padding: 28px 0 28px; }
+      .hero-pill { margin-bottom: 14px; font-size: 12px; min-height: 30px; padding: 5px 12px; }
+      html[lang="en"] .hero-pill { font-size: 11.5px; padding: 5px 12px; }
+      .hero h1 { font-size: 30px; letter-spacing: -0.9px; line-height: 1.18; }
+      html[lang="en"] .hero h1 { font-size: 31px; letter-spacing: -1.1px; line-height: 1.12; }
+      .hero-sub { font-size: 14.5px; margin-top: 10px; line-height: 1.5; }
+      html[lang="en"] .hero-sub { font-size: 14.5px; line-height: 1.48; }
+      html[lang="en"] .h2 { font-size: 27px; letter-spacing: -0.8px; line-height: 1.16; }
+      html[lang="en"] .fcard h3 { font-size: 20px; line-height: 1.22; }
+      html[lang="en"] .final-banner h2 { font-size: 26px; letter-spacing: -0.7px; }
+      html[lang="en"] .strip-head { white-space: normal; text-align: center; }
+      html[lang="en"] .strip-head::before, html[lang="en"] .strip-head::after { width: 24px; flex: none; }
+      .hero-cta-wrap { margin-top: 22px; }
+      .hero-tagline { font-size: 12.5px; margin-bottom: 11px; }
+      .hero-cta-row {
+        width: 100%;
+        max-width: 344px;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hero-dl { width: 100%; max-width: 344px; min-width: 0; height: 62px; padding: 0 14px 0 18px; gap: 12px; }
+      .hero-dl-text strong { font-size: 16.5px; }
+      .hero-dl-badge { width: 38px; height: 38px; }
+      .hero-follow {
+        width: 100%;
+        min-width: 0;
+        height: 54px;
+        padding: 0 16px 0 12px;
+        gap: 11px;
+        border-radius: 15px;
+      }
+      .hero-follow-ico { width: 34px; height: 34px; border-radius: 10px; }
+      .hero-follow-text {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex: 1;
+        gap: 8px;
+      }
+      .hero-follow-text strong { font-size: 14.5px; }
+      .hero-follow-text span { margin-top: 0; font-size: 12px; }
+
+      .hero-platforms { margin-top: 16px; gap: 7px; font-size: 12.5px; }
+      .hero-platforms a {
+        padding: 0 12px;
+        min-height: 36px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid var(--line-soft);
+      }
+      .hero-platforms a + a::before { display: none; }
+
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 30px;
+        padding: 22px 0 0;
+      }
+      .pillar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 13px 12px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid var(--line-soft);
+        border-radius: 16px;
+      }
+      .pillar > .pillar-ico { width: 36px; height: 36px; border-radius: 10px; }
+      .pillar > div strong { font-size: 14px; }
+      html[lang="en"] .pillar > div strong { white-space: normal; font-size: 13.5px; }
+      .pillar > div span { font-size: 12px; }
+
+      .strip { padding: 16px 0 30px; }
+      .strip-head { font-size: 12.5px; white-space: nowrap; gap: 10px; margin-bottom: 16px; }
+      .strip-head::before, .strip-head::after { width: 32px; }
+      .app-chip { height: 40px; padding: 0 13px 0 9px; font-size: 13px; border-radius: 12px; }
+
+      .taste-section { padding: 34px 0 0; }
+      .taste-shell { padding: 14px; border-radius: 22px; }
+      .taste-top { gap: 10px; margin-bottom: 12px; }
+      .taste-pills {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .taste-pill { min-height: 38px; padding: 0 12px; font-size: 12.5px; flex: none; }
+      .taste-stage {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 13px 14px;
+        border-radius: 15px;
+      }
+      .taste-flow { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .taste-arrow { display: none; }
+      .taste-in { font-size: 13.5px; }
+      .taste-out { font-size: 15px; line-height: 1.4; }
+      .taste-alt-btn { width: 100%; justify-content: center; height: 44px; }
+
+      .video-section { padding: 48px 0 28px; }
+      .h2 { font-size: 27px; letter-spacing: -0.65px; }
+      .video-copy p { font-size: 14.5px; margin-top: 12px; }
+      .video-hint { margin-top: 14px; font-size: 12px; }
+      .video-frame { border-radius: 20px; }
+      .vid-expand-top { top: 8px; right: 8px; height: 28px; padding: 0 9px; gap: 4px; font-size: 11px; }
+      .vid-dock { left: 8px; right: 8px; bottom: 8px; padding: 5px 8px; gap: 6px; border-radius: 12px; }
+
+      .features { padding: 48px 0 20px; }
+      .section-head { margin-bottom: 24px; }
+      .bento-row { gap: 12px; margin-bottom: 12px; }
+      .fcard { padding: 20px; border-radius: 24px; gap: 16px; }
+      .fcard h3 { font-size: 19.5px; }
+      .fcard p { font-size: 14px; margin-top: 8px; }
+      .bento-media { border-radius: 15px; }
+
+      .privacy { padding: 52px 0 42px; }
+      .acc { margin-top: 22px; }
+      .acc-btn { font-size: 15.5px; }
+      .privacy-visual { padding: 22px 18px; border-radius: 22px; }
+      .pv-top { margin-bottom: 18px; font-size: 11px; }
+      .pv-node { padding: 16px 15px; border-radius: 14px; }
+
+      .downloads { padding: 12px 0 64px; }
+      .final-banner { border-radius: 28px; padding: 44px 18px 34px; }
+      .final-banner h2 { font-size: 26px; letter-spacing: -0.6px; }
+      .final-sub { font-size: 14px; }
+      .dl-groups { margin-top: 28px; }
+      .dl-row-2, .dl-row-3 { grid-template-columns: 1fr; gap: 10px; }
+      .dl-tile { padding: 13px 16px; min-height: 62px; }
+      .final-note { font-size: 12px; margin-top: 22px; }
+
+      .site-footer { padding: 32px 0 calc(84px + env(safe-area-inset-bottom)); }
+      .footer-right { gap: 12px 18px; }
+      .footer-links { gap: 12px 18px; }
+      .social-x-pill { min-height: 40px; padding: 0 15px; }
+
+      .lightbox { padding: 12px; }
+      .lb-esc { display: none; }
+      .lb-meta strong { font-size: 15px; }
+      .lb-stage { border-radius: 16px; width: min(100%, calc(66vh * var(--lb-ratio-num, 1.7778))); }
+      .lb-bar { padding: 8px 10px; gap: 8px; }
+
+      .mobile-bar {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px;
+        border-radius: 18px;
+        background: rgba(17, 19, 23, 0.88);
+        backdrop-filter: saturate(180%) blur(16px);
+        -webkit-backdrop-filter: saturate(180%) blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 16px 36px rgba(10, 14, 22, 0.32);
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+        transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      }
+
+      .mobile-bar.is-shown {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+
+      .mb-dl {
+        flex: 1;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #00766b 0%, #10a38e 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .mb-jump {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        flex: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" data-i18n-attr="aria-label:brandHomeAria" aria-label="随译首页">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="bm1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00574a"/>
+              <stop offset="100%" stop-color="#00826f"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#bm1)"/>
+          <path d="M16 10h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H20l-6 4.5a1 1 0 0 1-1.6-.8V37.6A9 9 0 0 1 7 29V19a9 9 0 0 1 9-9Z" fill="#fbfbf7"/>
+          <text x="24" y="29" text-anchor="middle" font-size="18" font-weight="700" fill="#00574a" font-family="PingFang SC,sans-serif">文</text>
+          <path d="M34 25h14a9 9 0 0 1 9 9v10a9 9 0 0 1-5.4 8.2v4.3a1 1 0 0 1-1.6.8L44 53H34a9 9 0 0 1-9-9V34a9 9 0 0 1 9-9Z" fill="#ccf089" stroke="#00574a" stroke-width="2.6"/>
+          <text x="41" y="45" text-anchor="middle" font-size="19" font-weight="800" fill="#004a3f" font-family="Georgia,serif">A</text>
+        </svg>
+        <span class="brand-text">
+          <strong data-i18n="brandName">随译</strong>
+          <span data-i18n="brandSub">开源跨语言输入法</span>
+        </span>
+      </a>
+
+      <nav class="nav-center" data-i18n-attr="aria-label:navAria" aria-label="导航">
+        <a href="#video" data-nav="video" data-i18n="navVideo">手机演示</a>
+        <a href="#features" data-nav="features" data-i18n="navFeatures">人味与多语种</a>
+        <a href="#privacy" data-nav="privacy" data-i18n="navPrivacy">隐私掌控</a>
+        <a href="#download" data-nav="download" data-i18n="navDownload">开源下载</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-x" href="https://x.com/DrLewisAI" target="_blank" rel="noopener noreferrer" data-i18n-attr="aria-label:footSocialAria" aria-label="在 X 关注作者 @DrLewisAI">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span class="nav-x-label" data-i18n="navFollow">关注作者</span>
+        </a>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:langSwitchAria" aria-label="切换语言">
+          <button class="lang-btn is-active" type="button" data-set-lang="zh" aria-pressed="true">中</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="nav-cta" id="headerCta" href="#download" data-i18n="navCta">免费下载</a>
+        <button class="nav-menu-btn" id="menuOpenBtn" type="button" data-i18n-attr="aria-label:menuOpenAria" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileSheet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Sheet -->
+  <div class="mobile-sheet" id="mobileSheet" role="dialog" aria-modal="true" data-i18n-attr="aria-label:sheetAria" aria-label="页面导航">
+    <div class="mobile-sheet-backdrop" data-close-sheet></div>
+    <div class="mobile-sheet-panel">
+      <div class="ms-head">
+        <span class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#006b5c"/>
+            <path d="M16 10h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H20l-6 4.5a1 1 0 0 1-1.6-.8V37.6A9 9 0 0 1 7 29V19a9 9 0 0 1 9-9Z" fill="#fbfbf7"/>
+            <text x="24" y="29" text-anchor="middle" font-size="18" font-weight="700" fill="#00574a" font-family="PingFang SC,sans-serif">文</text>
+            <path d="M34 25h14a9 9 0 0 1 9 9v10a9 9 0 0 1-5.4 8.2v4.3a1 1 0 0 1-1.6.8L44 53H34a9 9 0 0 1-9-9V34a9 9 0 0 1 9-9Z" fill="#ccf089" stroke="#00574a" stroke-width="2.6"/>
+            <text x="41" y="45" text-anchor="middle" font-size="19" font-weight="800" fill="#004a3f" font-family="Georgia,serif">A</text>
+          </svg>
+          <span class="brand-text">
+            <strong data-i18n="sheetBrand">随译 · SuiYi</strong>
+            <span data-i18n="sheetSub">即时交流 · 开源免费</span>
+          </span>
+        </span>
+        <button class="ms-close" id="menuCloseBtn" type="button" data-i18n-attr="aria-label:menuCloseAria" aria-label="关闭菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="ms-links">
+        <a href="#taste" data-close-sheet><em style="font-style:normal" data-i18n="msTaste">人味一句试看</em> <span data-i18n="msTasteSub">即点即看</span></a>
+        <a href="#video" data-close-sheet><em style="font-style:normal" data-i18n="msVideo">手机端演示</em> <span data-i18n="msVideoSub">TikTok · X · YouTube · Reddit</span></a>
+        <a href="#features" data-close-sheet><em style="font-style:normal" data-i18n="msFeatures">人味与多语种</em> <span data-i18n="msFeaturesSub">4 组实录</span></a>
+        <a href="#privacy" data-close-sheet><em style="font-style:normal" data-i18n="msPrivacy">隐私自己掌控</em> <span data-i18n="msPrivacySub">本地优先</span></a>
+        <a href="#download" data-close-sheet><em style="font-style:normal" data-i18n="msDownload">四端开源下载</em> <span>MIT</span></a>
+        <a class="ms-social" href="https://x.com/DrLewisAI" target="_blank" rel="noopener noreferrer" data-close-sheet>
+          <span class="ms-social-tag" style="color:inherit;font-size:inherit;font-weight:inherit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <em style="font-style:normal" data-i18n="msSocial">关注作者 @DrLewisAI</em>
+          </span>
+          <span>X ↗</span>
+        </a>
+      </div>
+      <div class="ms-lang-row">
+        <span data-i18n="msLangLabel">页面语言</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:langSwitchAria" aria-label="切换语言">
+          <button class="lang-btn is-active" type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <a class="ms-cta" id="sheetCta" href="https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg">免费下载 macOS 1.3.2</a>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" id="heroSection">
+      <div class="wrap">
+        <div class="hero-pill">
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          <span data-i18n="heroPill">开源免费 · 即时交流 · 隐私自己掌控</span>
+        </div>
+
+        <h1 data-i18n-html="heroH1">跨越语言，<br class="mobile-br">直接聊出母语人味</h1>
+        <p class="hero-sub" data-i18n-html="heroSub">TikTok、X、YouTube、Reddit、IG、FB<br class="mobile-br"> 评论私聊——开源免费，隐私自己掌控</p>
+
+        <div class="hero-cta-wrap">
+          <div class="hero-tagline" data-i18n="heroTagline">「太牛了」「么么哒」「这是咋弄的呀」——打平时说的话就行</div>
+          <div class="hero-cta-row">
+            <a class="hero-dl" id="heroDl" href="https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg">
+              <span class="hero-dl-left">
+                <span class="hero-dl-ico" id="heroDlIcon" aria-hidden="true">
+                  <svg width="24" height="28" viewBox="0 0 24 28" fill="currentColor">
+                    <path d="M19.6 14.9c0-3 2.4-4.5 2.5-4.6-1.4-2-3.5-2.3-4.3-2.3-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 0-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.4 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.6-2.9 1.2-1.7 1.6-3.3 1.7-3.4-.1 0-3.3-1.3-3.3-5ZM16.7 6.1c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.3.1 2.7-.7 3.5-1.7Z"/>
+                  </svg>
+                </span>
+                <span class="hero-dl-text">
+                  <strong id="heroDlTitle">免费下载</strong>
+                  <span id="heroDlSub">macOS 15+ · 正式版 1.3.2</span>
+                </span>
+              </span>
+              <svg class="hero-dl-badge" viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bm2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00574a"/>
+                    <stop offset="100%" stop-color="#00907a"/>
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="15" fill="url(#bm2)"/>
+                <path d="M16 10h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H20l-6 4.5a1 1 0 0 1-1.6-.8V37.6A9 9 0 0 1 7 29V19a9 9 0 0 1 9-9Z" fill="#fbfbf7"/>
+                <text x="24" y="29" text-anchor="middle" font-size="18" font-weight="700" fill="#00574a" font-family="PingFang SC,sans-serif">文</text>
+                <path d="M34 25h14a9 9 0 0 1 9 9v10a9 9 0 0 1-5.4 8.2v4.3a1 1 0 0 1-1.6.8L44 53H34a9 9 0 0 1-9-9V34a9 9 0 0 1 9-9Z" fill="#ccf089" stroke="#00574a" stroke-width="2.6"/>
+                <text x="41" y="45" text-anchor="middle" font-size="19" font-weight="800" fill="#004a3f" font-family="Georgia,serif">A</text>
+              </svg>
+            </a>
+
+            <a class="hero-follow" href="https://x.com/DrLewisAI" target="_blank" rel="noopener noreferrer" data-i18n-attr="aria-label:footSocialAria" aria-label="在 X 关注作者 @DrLewisAI">
+              <span class="hero-follow-ico" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </span>
+              <span class="hero-follow-text">
+                <strong data-i18n="heroFollowTitle">关注作者 @DrLewisAI</strong>
+                <span data-i18n="heroFollowSub">最新动态与交流 ↗</span>
+              </span>
+            </a>
+          </div>
+
+          <div class="hero-platforms" id="heroPlatforms">
+            <a href="https://github.com/a632057588/SuiYi#iphone-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B" target="_blank" rel="noopener noreferrer">iPhone 源码</a>
+            <a href="https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk">Android 测试版</a>
+            <a href="https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe">Windows 测试版</a>
+            <a href="https://github.com/a632057588/SuiYi" target="_blank" rel="noopener noreferrer">GitHub 开源 ↗</a>
+          </div>
+        </div>
+
+        <!-- 4 Focused Core Values -->
+        <div class="pillars">
+          <div class="pillar">
+            <span class="pillar-ico" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <div>
+              <strong data-i18n="p1Title">即时交流</strong>
+              <span data-i18n="p1Sub">评论发帖私聊，边打边发</span>
+            </div>
+          </div>
+
+          <div class="pillar">
+            <span class="pillar-ico" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <div>
+              <strong data-i18n="p2Title">准确有人味</strong>
+              <span data-i18n="p2Sub">Helium 网感，情绪不失真</span>
+            </div>
+          </div>
+
+          <div class="pillar">
+            <span class="pillar-ico" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+            </span>
+            <div>
+              <strong data-i18n="p3Title">开源免费</strong>
+              <span data-i18n="p3Sub">MIT 开源，无广告无套路</span>
+            </div>
+          </div>
+
+          <div class="pillar">
+            <span class="pillar-ico" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+              <strong data-i18n="p4Title">隐私自己掌控</strong>
+              <span data-i18n="p4Sub">拼音留本机，密钥在手里</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Platform Marquee -->
+    <section class="strip" data-i18n-attr="aria-label:stripAria" aria-label="全球社交平台随处直接聊">
+      <div class="strip-head" data-i18n="stripHead">社交评论与私聊，在哪都能直接聊</div>
+      <div class="marquee">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- Tactile Micro-Interactive "人味一句试看" Strip -->
+    <section class="taste-section" id="taste" data-i18n-attr="aria-label:tasteAria" aria-label="人味一句试看">
+      <div class="wrap" data-reveal>
+        <div class="taste-shell">
+          <div class="taste-top">
+            <div class="taste-label">
+              <span data-i18n="tasteLabel">人味一句试看</span>
+              <span class="taste-tag" data-i18n="tasteTag">Helium 网感</span>
+            </div>
+            <div class="taste-pills" role="tablist" data-i18n-attr="aria-label:tastePillsAria" aria-label="点选口语例句">
+              <button class="taste-pill is-active" type="button" role="tab" aria-selected="true" data-phrase="0">太牛了</button>
+              <button class="taste-pill" type="button" role="tab" aria-selected="false" data-phrase="1">这是咋弄的呀？</button>
+              <button class="taste-pill" type="button" role="tab" aria-selected="false" data-phrase="2">好的呀，么么哒</button>
+              <button class="taste-pill" type="button" role="tab" aria-selected="false" data-phrase="3">笑死我了</button>
+              <button class="taste-pill" type="button" role="tab" aria-selected="false" data-phrase="4">越→中 / 英→法</button>
+            </div>
+          </div>
+
+          <div class="taste-stage" aria-live="polite">
+            <div class="taste-flow" id="tasteFlow">
+              <span class="taste-src">
+                <span class="taste-lang" id="tasteLang">中 → 英 · TikTok / YouTube</span>
+                <span class="taste-in" id="tasteIn">「太牛了」</span>
+              </span>
+              <span class="taste-arrow" aria-hidden="true">→</span>
+              <span class="taste-out" id="tasteOut">Next level!! Actually so sick 🔥</span>
+            </div>
+            <button class="taste-alt-btn" id="tasteAltBtn" type="button" data-i18n-attr="aria-label:tasteAltAria" aria-label="换个说法">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span id="tasteAltLabel">换个说法</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Mobile Social Video Showcase -->
+    <section class="video-section" id="video">
+      <div class="wrap">
+        <div class="video-split">
+          <div class="video-copy" data-reveal>
+            <div class="eyebrow" data-i18n="vidEyebrow">手机端交互演示</div>
+            <h2 class="h2" data-i18n-html="vidH2">边刷边聊<br>情绪不断档</h2>
+            <p data-i18n="vidCopy">在 TikTok、X、YouTube、Reddit、IG、FB 评论或私聊，直接打平时说的话，Helium 秒译母语口吻。</p>
+            <div class="video-hint" data-i18n="vidHint">点击视频可暂停 · 右上角可放大全屏细看</div>
+          </div>
+          <div class="video-frame" data-player data-vid-key="main" data-title="手机端交互演示" data-desc="TikTok · X · YouTube · Reddit · IG / FB 即时互动实录" data-reveal data-delay="1">
+            <video src="media/demo-main.mp4" poster="media/poster-main.jpg" autoplay muted loop playsinline preload="metadata"></video>
+            <button class="vid-expand-top" type="button" data-expand aria-label="放大全屏查看：手机端交互演示">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <span data-i18n="vidExpand">放大看</span>
+            </button>
+            <div class="vid-dock" data-dock>
+              <button class="vid-btn" type="button" data-toggle aria-label="暂停">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+              <button class="vid-btn" type="button" data-restart data-i18n-attr="aria-label:vidRestartAria" aria-label="重播">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+              <div class="vid-scrub" data-scrub role="slider" data-i18n-attr="aria-label:vidScrubAria" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="vid-track"><i class="vid-fill"></i></div>
+              </div>
+              <span class="vid-time" data-time>0:00</span>
+            </div>
+            <div class="vid-hairline"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities Bento -->
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div class="eyebrow" data-i18n="featEyebrow">即时交流 · 准确表达</div>
+          <h2 class="h2" data-i18n="featH2">像本人说话，不再塑料机翻</h2>
+        </div>
+
+        <div class="bento-row row-1">
+          <article class="fcard" data-reveal>
+            <div>
+              <div class="fcard-eyebrow" data-i18n="f1Eye">Helium 网感模型</div>
+              <h3 data-i18n-html="f1H3">太牛了、这是咋弄的呀，<br class="mobile-br">情绪原汁原味</h3>
+              <p data-i18n="f1P">不只翻准意思，更接得住语气和梗。点「换个说法」挑最像你会发的那一句。</p>
+            </div>
+            <div class="bento-media wide" data-player data-vid-key="human" data-title="Helium 网感改写" data-desc="一条口语实时换出多种母语表达，空格直接填入">
+              <video src="media/demo-human.mp4" autoplay muted loop playsinline preload="metadata"></video>
+              <button class="vid-expand-top" type="button" data-expand aria-label="放大全屏查看：Helium 网感改写">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <span data-i18n="vidExpand">放大看</span>
+              </button>
+              <div class="vid-dock" data-dock>
+                <button class="vid-btn" type="button" data-toggle aria-label="暂停">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button class="vid-btn" type="button" data-restart data-i18n-attr="aria-label:vidRestartAria" aria-label="重播">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <div class="vid-scrub" data-scrub role="slider" data-i18n-attr="aria-label:vidScrubAria" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="vid-track"><i class="vid-fill"></i></div>
+                </div>
+                <span class="vid-time" data-time>0:00</span>
+              </div>
+              <div class="vid-hairline"><i></i></div>
+            </div>
+          </article>
+
+          <article class="fcard" data-reveal data-delay="1">
+            <div>
+              <div class="fcard-eyebrow" data-i18n="f2Eye">跨语种本土交流</div>
+              <h3 data-i18n="f2H3">不止中译英，多语种无缝聊</h3>
+              <p data-i18n="f2P">中英、英法、英中、越中——打破语言壁垒，随时本土化自然沟通。</p>
+            </div>
+            <div class="bento-media compact" data-player data-vid-key="multilang" data-title="跨语种本土聊" data-desc="中→英 · 英→法 · 英→中 · 越→中，多语自然切换">
+              <video src="media/demo-multilang.mp4" autoplay muted loop playsinline preload="metadata"></video>
+              <button class="vid-expand-top" type="button" data-expand aria-label="放大全屏查看：跨语种本土聊">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <span data-i18n="vidExpand">放大看</span>
+              </button>
+              <div class="vid-dock" data-dock>
+                <button class="vid-btn" type="button" data-toggle aria-label="暂停">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button class="vid-btn" type="button" data-restart data-i18n-attr="aria-label:vidRestartAria" aria-label="重播">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <div class="vid-scrub" data-scrub role="slider" data-i18n-attr="aria-label:vidScrubAria" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="vid-track"><i class="vid-fill"></i></div>
+                </div>
+                <span class="vid-time" data-time>0:00</span>
+              </div>
+              <div class="vid-hairline"><i></i></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="bento-row row-2">
+          <article class="fcard" data-reveal>
+            <div>
+              <div class="fcard-eyebrow" data-i18n="f3Eye">顺手好看</div>
+              <h3 data-i18n="f3H3">六套原生皮肤，随手换</h3>
+              <p data-i18n="f3P">青瓷、海盐、暮紫、莓果、日落、石墨六套主题，聊天看着就顺眼。</p>
+            </div>
+            <div class="bento-media compact" data-player data-vid-key="skins" data-title="六套原生皮肤" data-desc="青瓷 · 海盐 · 暮紫 · 莓果 · 日落 · 石墨">
+              <video src="media/demo-skins.mp4" autoplay muted loop playsinline preload="metadata"></video>
+              <button class="vid-expand-top" type="button" data-expand aria-label="放大全屏查看：六套原生皮肤">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <span data-i18n="vidExpand">放大看</span>
+              </button>
+              <div class="vid-dock" data-dock>
+                <button class="vid-btn" type="button" data-toggle aria-label="暂停">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button class="vid-btn" type="button" data-restart data-i18n-attr="aria-label:vidRestartAria" aria-label="重播">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <div class="vid-scrub" data-scrub role="slider" data-i18n-attr="aria-label:vidScrubAria" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="vid-track"><i class="vid-fill"></i></div>
+                </div>
+                <span class="vid-time" data-time>0:00</span>
+              </div>
+              <div class="vid-hairline"><i></i></div>
+            </div>
+          </article>
+
+          <article class="fcard" data-reveal data-delay="1">
+            <div>
+              <div class="fcard-eyebrow" data-i18n="f4Eye">手机桌面都丝滑</div>
+              <h3 data-i18n-html="f4H3">本机免费译，<br class="mobile-br">也能一秒切 Helium</h3>
+              <p data-i18n="f4P">纯中文免注册，Mac 自带苹果本机翻译；要更地道的网感表达，按句切换即可。</p>
+            </div>
+            <div class="bento-media wide" data-player data-vid-key="desktop" data-title="桌面聊天 · 自由切引擎" data-desc="苹果本机翻译与 Helium 网感表达按句一键切换">
+              <video src="media/demo-desktop.mp4" autoplay muted loop playsinline preload="metadata"></video>
+              <button class="vid-expand-top" type="button" data-expand aria-label="放大全屏查看：桌面聊天与引擎切换">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <span data-i18n="vidExpand">放大看</span>
+              </button>
+              <div class="vid-dock" data-dock>
+                <button class="vid-btn" type="button" data-toggle aria-label="暂停">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button class="vid-btn" type="button" data-restart data-i18n-attr="aria-label:vidRestartAria" aria-label="重播">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <div class="vid-scrub" data-scrub role="slider" data-i18n-attr="aria-label:vidScrubAria" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="vid-track"><i class="vid-fill"></i></div>
+                </div>
+                <span class="vid-time" data-time>0:00</span>
+              </div>
+              <div class="vid-hairline"><i></i></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Open Source -->
+    <section class="privacy" id="privacy">
+      <div class="wrap">
+        <div class="privacy-grid">
+          <div data-reveal>
+            <div class="eyebrow" data-i18n="privEye">开源与隐私</div>
+            <h2 class="h2" data-i18n-html="privH2">你的表达<br>唯你掌控</h2>
+
+            <div class="acc" id="privacyAcc">
+              <div class="acc-item open" data-node="0">
+                <button class="acc-btn" type="button" aria-expanded="true">
+                  <span data-i18n="acc1Title">拼音与词库留在设备</span>
+                  <svg class="acc-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="acc-body" data-i18n="acc1Body">全拼切分、纠错与个人词库全在本地运行，不上传击键，不扫描通讯录。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="acc-item" data-node="2">
+                <button class="acc-btn" type="button" aria-expanded="false">
+                  <span data-i18n="acc2Title">按需发送，无中间服务器</span>
+                  <svg class="acc-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="acc-body" data-i18n="acc2Body">默认按下翻译确认后才发送当前一句，无开发者后端、无广告、无埋点。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="acc-item" data-node="1">
+                <button class="acc-btn" type="button" aria-expanded="false">
+                  <span data-i18n="acc3Title">开源免费，密钥存系统钥匙串</span>
+                  <svg class="acc-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="acc-body" data-i18n="acc3Body">自写代码 MIT 开源可查，个人 API 密钥只存在系统钥匙串，随时可分项清空。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="privacy-visual" data-i18n-attr="aria-label:pvAria" aria-label="本地优先数据流向示意" data-reveal data-delay="1">
+            <div class="pv-top">
+              <span>LOCAL-FIRST ARCHITECTURE</span>
+              <span class="pv-pill" data-i18n="pvPill">MIT 开源 · 零遥测</span>
+            </div>
+            <div class="pv-nodes" id="pvNodes">
+              <div class="pv-node highlight" data-pv="0">
+                <div class="pv-step">01 · DEVICE</div>
+                <strong data-i18n="pv1Title">打字全在本机</strong>
+                <span data-i18n="pv1Sub">Rime 全拼与万象词表离线运算，不联网也能流畅输入。</span>
+              </div>
+              <div class="pv-node" data-pv="1">
+                <div class="pv-step">02 · KEYCHAIN</div>
+                <strong data-i18n="pv2Title">密钥只在手里</strong>
+                <span data-i18n="pv2Sub">仅存系统钥匙串 / 凭据管理器，不经过第三方中转账号。</span>
+              </div>
+              <div class="pv-node" data-pv="2">
+                <div class="pv-step">03 · ON DEMAND</div>
+                <strong data-i18n="pv3Title">点翻译才直连</strong>
+                <span data-i18n="pv3Sub">发不发、用本机还是 Helium，全都由你自己决定。</span>
+              </div>
+            </div>
+            <div class="pv-foot">
+              <span data-i18n="pvFoot">完整数据边界与清理说明全部公开透明。</span>
+              <a href="https://github.com/a632057588/SuiYi/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="pvLink">阅读隐私说明 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Dark Download Banner -->
+    <section class="downloads" id="download">
+      <div class="wrap-wide" data-reveal>
+        <div class="final-banner">
+          <h2 data-i18n-html="dlH2">开源免费，<br class="mobile-br">现在就无障碍去聊</h2>
+          <p class="final-sub" data-i18n="dlSub">装好随译，把情绪原汁原味带到任何语言里</p>
+
+          <div class="dl-groups">
+            <div class="dl-label" data-i18n="dlDesktop">电脑端</div>
+            <div class="dl-row-2">
+              <a class="dl-tile primary" data-os-tile="mac" href="https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg">
+                <span class="dl-badge" data-i18n="dlCurrent">当前设备</span>
+                <svg width="24" height="28" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true">
+                  <path d="M19.6 14.9c0-3 2.4-4.5 2.5-4.6-1.4-2-3.5-2.3-4.3-2.3-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 0-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.4 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.6-2.9 1.2-1.7 1.6-3.3 1.7-3.4-.1 0-3.3-1.3-3.3-5ZM16.7 6.1c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.3.1 2.7-.7 3.5-1.7Z"/>
+                </svg>
+                <div>
+                  <strong>macOS</strong>
+                  <span data-i18n="dlMacSub">正式版 1.3.2 · M / Intel 通用</span>
+                </div>
+              </a>
+
+              <a class="dl-tile" data-os-tile="win" href="https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe">
+                <span class="dl-badge" data-i18n="dlCurrent">当前设备</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M2 3.5 11 2.2v9H2v-7.7Zm10-1.4L22 1v10.2H12V2.1ZM2 12.8h9v9L2 20.5v-7.7Zm10 0h10V23l-10-1.1v-9.1Z"/>
+                </svg>
+                <div>
+                  <strong>Windows</strong>
+                  <span data-i18n="dlWinSub">测试版 0.1.0 · Win x64</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="dl-label" data-i18n="dlMobile">移动端与源码</div>
+            <div class="dl-row-3">
+              <a class="dl-tile compact" data-os-tile="android" href="https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk">
+                <span class="dl-badge" data-i18n="dlCurrent">当前设备</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#3ddc84" aria-hidden="true">
+                  <path d="M17.6 9.5 19.2 6.8a.4.4 0 1 0-.7-.4l-1.6 2.8a9.8 9.8 0 0 0-9.8 0L5.5 6.4a.4.4 0 1 0-.7.4l1.6 2.7A8.8 8.8 0 0 0 2 17h20a8.8 8.8 0 0 0-4.4-7.5ZM8.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+                </svg>
+                <div>
+                  <strong>Android</strong>
+                  <span data-i18n="dlAndroidSub">测试版 APK</span>
+                </div>
+              </a>
+
+              <a class="dl-tile compact" data-os-tile="ios" href="https://github.com/a632057588/SuiYi#iphone-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B" target="_blank" rel="noopener noreferrer">
+                <span class="dl-badge" data-i18n="dlCurrent">当前设备</span>
+                <svg width="19" height="22" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true">
+                  <path d="M19.6 14.9c0-3 2.4-4.5 2.5-4.6-1.4-2-3.5-2.3-4.3-2.3-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 0-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.4 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.6-2.9 1.2-1.7 1.6-3.3 1.7-3.4-.1 0-3.3-1.3-3.3-5ZM16.7 6.1c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.3.1 2.7-.7 3.5-1.7Z"/>
+                </svg>
+                <div>
+                  <strong>iPhone</strong>
+                  <span data-i18n="dlIosSub">1.5.2 源码</span>
+                </div>
+              </a>
+
+              <a class="dl-tile compact" href="https://github.com/a632057588/SuiYi" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.3.2 2.3.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/>
+                </svg>
+                <div>
+                  <strong>GitHub</strong>
+                  <span data-i18n="dlGhSub">MIT 开源</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <p class="final-note">
+            <span data-i18n="dlNoteText">社区自签版未经公证，请核对来源为 a632057588/SuiYi 官方 Releases。Mac 首次打开若提示无法验证开发者，确认信任后在「系统设置 → 隐私与安全性」点仍要打开即可。</span>
+            <a href="https://github.com/a632057588/SuiYi#mac-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B" target="_blank" rel="noopener noreferrer" data-i18n="dlInstallLink">安装说明</a> ·
+            <a href="https://github.com/a632057588/SuiYi/releases" target="_blank" rel="noopener noreferrer" data-i18n="dlSumLink">校验摘要</a> ·
+            <span data-i18n="dlSocialPrefix">更新与交流：</span><a href="https://x.com/DrLewisAI" target="_blank" rel="noopener noreferrer" data-i18n="dlSocialLink">@DrLewisAI</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#006759"/>
+            <path d="M16 10h16a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9H20l-6 4.5a1 1 0 0 1-1.6-.8V37.6A9 9 0 0 1 7 29V19a9 9 0 0 1 9-9Z" fill="#fbfbf7"/>
+            <text x="24" y="29" text-anchor="middle" font-size="18" font-weight="700" fill="#00574a" font-family="PingFang SC,sans-serif">文</text>
+            <path d="M34 25h14a9 9 0 0 1 9 9v10a9 9 0 0 1-5.4 8.2v4.3a1 1 0 0 1-1.6.8L44 53H34a9 9 0 0 1-9-9V34a9 9 0 0 1 9-9Z" fill="#ccf089" stroke="#00574a" stroke-width="2.6"/>
+            <text x="41" y="45" text-anchor="middle" font-size="19" font-weight="800" fill="#004a3f" font-family="Georgia,serif">A</text>
+          </svg>
+          <span class="brand-text">
+            <strong data-i18n="footBrand">随译 · SuiYi</strong>
+            <span data-i18n="footSub">即时交流 · 准确有人味 · 开源免费 · 隐私自控</span>
+          </span>
+        </a>
+        <div class="footer-right">
+          <div class="footer-links">
+            <a href="https://github.com/a632057588/SuiYi" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/a632057588/SuiYi/releases" target="_blank" rel="noopener noreferrer" data-i18n="footRel">历史发布</a>
+            <a href="https://github.com/a632057588/SuiYi/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="footPriv">隐私说明</a>
+            <a href="https://github.com/a632057588/SuiYi/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footLog">更新日志</a>
+            <a href="https://github.com/a632057588/SuiYi/issues" target="_blank" rel="noopener noreferrer" data-i18n="footIssue">问题反馈</a>
+          </div>
+          <a class="social-x-pill" href="https://x.com/DrLewisAI" target="_blank" rel="noopener noreferrer" data-i18n-attr="aria-label:footSocialAria" aria-label="在 X 关注作者 @DrLewisAI">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span data-i18n="footSocial">关注作者 @DrLewisAI</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span data-i18n="footLic">自写代码 MIT 许可 · Rime / Octagram BSD · 万象数据 CC BY 4.0</span>
+        <span data-i18n="footWarn">反馈请使用虚构例句，勿提交真实聊天或密钥</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Quick Action Bar -->
+  <div class="mobile-bar" id="mobileBar" data-i18n-attr="aria-label:mbAria" aria-label="快捷操作">
+    <a class="mb-dl" id="mobileBarCta" href="#download">免费下载</a>
+    <a class="mb-jump" href="#top" data-i18n-attr="aria-label:mbTopAria" aria-label="回到顶部">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    </a>
+  </div>
+
+  <!-- Dark Video Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
+    <div class="lb-dialog" id="lbDialog">
+      <div class="lb-head">
+        <div class="lb-meta">
+          <strong id="lbTitle" data-i18n="lbDefaultTitle">演示视频</strong>
+          <span id="lbDesc"></span>
+        </div>
+        <div class="lb-close-wrap">
+          <span class="lb-esc" data-i18n="lbEsc">ESC 关闭</span>
+          <button class="lb-close" id="lbClose" type="button" data-i18n-attr="aria-label:lbCloseAria" aria-label="关闭全屏预览">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lb-stage" id="lbStage">
+        <video id="lbVideo" muted loop playsinline preload="auto"></video>
+      </div>
+      <div class="lb-bar">
+        <button class="vid-btn" id="lbToggle" type="button" aria-label="暂停">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+        <button class="vid-btn" id="lbRestart" type="button" data-i18n-attr="aria-label:lbRestartAria" aria-label="从头播放">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <div class="vid-scrub" id="lbScrub" role="slider" data-i18n-attr="aria-label:lbScrubAria" aria-label="全屏播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="vid-track"><i class="vid-fill" id="lbFill"></i></div>
+        </div>
+        <span class="vid-time" id="lbTime">0:00</span>
+        <button class="lb-rate" id="lbRate" type="button" data-i18n-attr="aria-label:lbRateAria" aria-label="切换播放速度">1.0×</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* 0. Bilingual Dictionary (zh / en) + URL & localStorage Sync */
+    const I18N = {
+      zh: {
+        htmlLang: "zh-CN",
+        title: "随译 · SuiYi — 跨越语言，直接聊出母语人味",
+        desc: "随译 · SuiYi：跨越语言障碍，无缝表达情绪。面向 TikTok、X、YouTube、Reddit、Instagram、Facebook 即时交流的开源免费输入法。",
+        brandHomeAria: "随译首页",
+        brandName: "随译",
+        brandSub: "开源跨语言输入法",
+        navAria: "导航",
+        navVideo: "手机演示",
+        navFeatures: "人味与多语种",
+        navPrivacy: "隐私掌控",
+        navDownload: "开源下载",
+        langSwitchAria: "切换语言",
+        navFollow: "关注作者",
+        navCta: "免费下载",
+        menuOpenAria: "打开菜单",
+        menuCloseAria: "关闭菜单",
+        sheetAria: "页面导航",
+        sheetBrand: "随译 · SuiYi",
+        sheetSub: "即时交流 · 开源免费",
+        msTaste: "人味一句试看",
+        msTasteSub: "即点即看",
+        msVideo: "手机端演示",
+        msVideoSub: "TikTok · X · YouTube · Reddit",
+        msFeatures: "人味与多语种",
+        msFeaturesSub: "4 组实录",
+        msPrivacy: "隐私自己掌控",
+        msPrivacySub: "本地优先",
+        msDownload: "四端开源下载",
+        msSocial: "关注作者 @DrLewisAI",
+        msLangLabel: "页面语言",
+        heroPill: "开源免费 · 即时交流 · 隐私自己掌控",
+        heroH1: '跨越语言，<br class="mobile-br">直接聊出母语人味',
+        heroSub: 'TikTok、X、YouTube、Reddit、IG、FB<br class="mobile-br"> 评论私聊——开源免费，隐私自己掌控',
+        heroTagline: "「太牛了」「么么哒」「这是咋弄的呀」——打平时说的话就行",
+        heroFollowTitle: "关注作者 @DrLewisAI",
+        heroFollowSub: "最新动态与交流 ↗",
+        ghLink: "GitHub 开源 ↗",
+        p1Title: "即时交流",
+        p1Sub: "评论发帖私聊，边打边发",
+        p2Title: "准确有人味",
+        p2Sub: "Helium 网感，情绪不失真",
+        p3Title: "开源免费",
+        p3Sub: "MIT 开源，无广告无套路",
+        p4Title: "隐私自己掌控",
+        p4Sub: "拼音留本机，密钥在手里",
+        stripAria: "全球社交平台随处直接聊",
+        stripHead: "社交评论与私聊，在哪都能直接聊",
+        tasteAria: "人味一句试看",
+        tasteLabel: "人味一句试看",
+        tasteTag: "Helium 网感",
+        tastePillsAria: "点选口语例句",
+        tasteAltAria: "换个说法",
+        vidEyebrow: "手机端交互演示",
+        vidH2: "边刷边聊<br>情绪不断档",
+        vidCopy: "在 TikTok、X、YouTube、Reddit、IG、FB 评论或私聊，直接打平时说的话，Helium 秒译母语口吻。",
+        vidHint: "点击视频可暂停 · 右上角可放大全屏细看",
+        vidExpand: "放大看",
+        vidExpandPrefix: "放大全屏查看：",
+        vidPause: "暂停",
+        vidPlay: "继续播放",
+        vidRestartAria: "重播",
+        vidScrubAria: "播放进度",
+        featEyebrow: "即时交流 · 准确表达",
+        featH2: "像本人说话，不再塑料机翻",
+        f1Eye: "Helium 网感模型",
+        f1H3: '太牛了、这是咋弄的呀，<br class="mobile-br">情绪原汁原味',
+        f1P: "不只翻准意思，更接得住语气和梗。点「换个说法」挑最像你会发的那一句。",
+        f2Eye: "跨语种本土交流",
+        f2H3: "不止中译英，多语种无缝聊",
+        f2P: "中英、英法、英中、越中——打破语言壁垒，随时本土化自然沟通。",
+        f3Eye: "顺手好看",
+        f3H3: "六套原生皮肤，随手换",
+        f3P: "青瓷、海盐、暮紫、莓果、日落、石墨六套主题，聊天看着就顺眼。",
+        f4Eye: "手机桌面都丝滑",
+        f4H3: '本机免费译，<br class="mobile-br">也能一秒切 Helium',
+        f4P: "纯中文免注册，Mac 自带苹果本机翻译；要更地道的网感表达，按句切换即可。",
+        privEye: "开源与隐私",
+        privH2: "你的表达<br>唯你掌控",
+        acc1Title: "拼音与词库留在设备",
+        acc1Body: "全拼切分、纠错与个人词库全在本地运行，不上传击键，不扫描通讯录。",
+        acc2Title: "按需发送，无中间服务器",
+        acc2Body: "默认按下翻译确认后才发送当前一句，无开发者后端、无广告、无埋点。",
+        acc3Title: "开源免费，密钥存系统钥匙串",
+        acc3Body: "自写代码 MIT 开源可查，个人 API 密钥只存在系统钥匙串，随时可分项清空。",
+        pvAria: "本地优先数据流向示意",
+        pvPill: "MIT 开源 · 零遥测",
+        pv1Title: "打字全在本机",
+        pv1Sub: "Rime 全拼与万象词表离线运算，不联网也能流畅输入。",
+        pv2Title: "密钥只在手里",
+        pv2Sub: "仅存系统钥匙串 / 凭据管理器，不经过第三方中转账号。",
+        pv3Title: "点翻译才直连",
+        pv3Sub: "发不发、用本机还是 Helium，全都由你自己决定。",
+        pvFoot: "完整数据边界与清理说明全部公开透明。",
+        pvLink: "阅读隐私说明 ↗",
+        dlH2: '开源免费，<br class="mobile-br">现在就无障碍去聊',
+        dlSub: "装好随译，把情绪原汁原味带到任何语言里",
+        dlDesktop: "电脑端",
+        dlMobile: "移动端与源码",
+        dlCurrent: "当前设备",
+        dlMacSub: "正式版 1.3.2 · M / Intel 通用",
+        dlWinSub: "测试版 0.1.0 · Win x64",
+        dlAndroidSub: "测试版 APK",
+        dlIosSub: "1.5.2 源码",
+        dlGhSub: "MIT 开源",
+        dlNoteText: "社区自签版未经公证，请核对来源为 a632057588/SuiYi 官方 Releases。Mac 首次打开若提示无法验证开发者，确认信任后在「系统设置 → 隐私与安全性」点仍要打开即可。",
+        dlInstallLink: "安装说明",
+        dlSumLink: "校验摘要",
+        dlSocialPrefix: "更新与交流：",
+        dlSocialLink: "@DrLewisAI",
+        footBrand: "随译 · SuiYi",
+        footSub: "即时交流 · 准确有人味 · 开源免费 · 隐私自控",
+        footRel: "历史发布",
+        footPriv: "隐私说明",
+        footLog: "更新日志",
+        footIssue: "问题反馈",
+        footSocial: "关注作者 @DrLewisAI",
+        footSocialAria: "在 X 关注作者 @DrLewisAI",
+        footLic: "自写代码 MIT 许可 · Rime / Octagram BSD · 万象数据 CC BY 4.0",
+        footWarn: "反馈请使用虚构例句，勿提交真实聊天或密钥",
+        mbAria: "快捷操作",
+        mbTopAria: "回到顶部",
+        lbEsc: "ESC 关闭",
+        lbDefaultTitle: "演示视频",
+        lbCloseAria: "关闭全屏预览",
+        lbRestartAria: "从头播放",
+        lbScrubAria: "全屏播放进度",
+        lbRateAria: "切换播放速度",
+        wechatName: "微信",
+        videos: {
+          main: { title: "手机端交互演示", desc: "TikTok · X · YouTube · Reddit · IG / FB 即时互动实录" },
+          human: { title: "Helium 网感改写", desc: "一条口语实时换出多种母语表达，空格直接填入" },
+          multilang: { title: "跨语种本土聊", desc: "中→英 · 英→法 · 英→中 · 越→中，多语自然切换" },
+          skins: { title: "六套原生皮肤", desc: "青瓷 · 海盐 · 暮紫 · 莓果 · 日落 · 石墨" },
+          desktop: { title: "桌面聊天 · 自由切引擎", desc: "苹果本机翻译与 Helium 网感表达按句一键切换" }
+        },
+        platforms: {
+          mac: { short: "macOS 正式版", ctaTitle: "免费下载 macOS", ctaSub: "macOS 15+ · 正式版 1.3.2", barLabel: "下载 macOS 1.3.2" },
+          win: { short: "Windows 测试版", ctaTitle: "免费下载 Windows", ctaSub: "Win x64 · 测试版 0.1.0", barLabel: "下载 Windows 测试版" },
+          android: { short: "Android 测试版", ctaTitle: "免费下载 Android", ctaSub: "Android APK · 测试版 0.1.0", barLabel: "下载 Android APK" },
+          ios: { short: "iPhone 源码", ctaTitle: "iPhone 源码指南", ctaSub: "v1.5.2 · 开源自建安装 ↗", barLabel: "查看 iPhone 源码 ↗" }
+        },
+        phrases: [
+          {
+            pill: "太牛了",
+            takes: [
+              { lang: "中 → 英 · TikTok / YouTube", src: "「太牛了」", out: "Next level!! Actually so sick 🔥" },
+              { lang: "中 → 英 · 换说法", src: "「太牛了」", out: "No way—you literally crushed it!!" }
+            ],
+            btn: "换个说法"
+          },
+          {
+            pill: "这是咋弄的呀？",
+            takes: [
+              { lang: "中 → 英 · YouTube 评论", src: "「这是咋弄的呀？」", out: "Wait how did you pull this off??" },
+              { lang: "中 → 英 · 换说法", src: "「这是咋弄的呀？」", out: "Drop the tutorial rn, I need to know!" }
+            ],
+            btn: "换个说法"
+          },
+          {
+            pill: "好的呀，么么哒",
+            takes: [
+              { lang: "中 → 英 · IG / FB 私聊", src: "「好的呀，么么哒」", out: "Okayy heading over rn, love ya! 💕" },
+              { lang: "中 → 英 · 换说法", src: "「好的呀，么么哒」", out: "Sounds good! On my way, xoxo ✨" }
+            ],
+            btn: "换个说法"
+          },
+          {
+            pill: "笑死我了",
+            takes: [
+              { lang: "中 → 英 · Reddit / X", src: "「笑死我了」", out: "I’m literally crying 😂" },
+              { lang: "中 → 英 · 换说法", src: "「笑死我了」", out: "Nah I actually just lost it lmao" }
+            ],
+            btn: "换个说法"
+          },
+          {
+            pill: "越→中 / 英→法",
+            takes: [
+              { lang: "越 → 中 · FB / Reddit", src: "Đỉnh quá trời ơi, làm sao vậy?", out: "「太牛了吧，这是咋弄的呀？」" },
+              { lang: "英 → 法 · IG / YouTube", src: "No way, this looks so good!", out: "Nan mais c’est trop beau !" }
+            ],
+            btn: "切另一语种"
+          }
+        ]
+      },
+      en: {
+        htmlLang: "en",
+        title: "SuiYi — Type in your language. Sound like a native.",
+        desc: "SuiYi: Instant chat & comments on TikTok, X, YouTube, Reddit, IG & FB — free, open-source, and under your control.",
+        brandHomeAria: "SuiYi Home",
+        brandName: "SuiYi",
+        brandSub: "Open-Source Chat IME",
+        navAria: "Primary navigation",
+        navVideo: "Mobile Demo",
+        navFeatures: "Human Tone",
+        navPrivacy: "Privacy",
+        navDownload: "Download",
+        langSwitchAria: "Switch language",
+        navFollow: "@DrLewisAI",
+        navCta: "Download",
+        menuOpenAria: "Open menu",
+        menuCloseAria: "Close menu",
+        sheetAria: "Site navigation",
+        sheetBrand: "SuiYi · 随译",
+        sheetSub: "Instant Chat · Open Source",
+        msTaste: "Try the Human Tone",
+        msTasteSub: "Tap to preview",
+        msVideo: "Mobile Demo",
+        msVideoSub: "TikTok · X · YouTube · Reddit",
+        msFeatures: "Human Tone & Languages",
+        msFeaturesSub: "4 live clips",
+        msPrivacy: "Your Privacy, Your Keys",
+        msPrivacySub: "Local-first",
+        msDownload: "Download All Platforms",
+        msSocial: "Follow @DrLewisAI",
+        msLangLabel: "Language",
+        heroPill: "Open Source · Instant Chat · Local-First Privacy",
+        heroH1: 'Type in your language.<br>Sound like a native.',
+        heroSub: "Instant chat & comments on TikTok, X, YouTube, Reddit, IG & FB — free, open-source, and under your control.",
+        heroTagline: "Slang, jokes, warmth, nuance — just type the way you actually talk.",
+        heroFollowTitle: "Follow @DrLewisAI",
+        heroFollowSub: "Updates & feedback ↗",
+        ghLink: "GitHub ↗",
+        p1Title: "Instant Chat",
+        p1Sub: "Comment, post & DM as you type",
+        p2Title: "Human Tone",
+        p2Sub: "Helium keeps the vibe & slang",
+        p3Title: "Free & Open Source",
+        p3Sub: "MIT licensed, zero ads or paywalls",
+        p4Title: "Your Privacy, Your Keys",
+        p4Sub: "Typing stays local, keys stay yours",
+        stripAria: "Works across global social and chat apps",
+        stripHead: "Chat & comment anywhere — right inside your keyboard",
+        tasteAria: "Try the Human Tone",
+        tasteLabel: "Try the Human Tone",
+        tasteTag: "Helium Native",
+        tastePillsAria: "Select a real-life phrase",
+        tasteAltAria: "Rephrase expression",
+        vidEyebrow: "Mobile Walkthrough",
+        vidH2: "Scroll, type, reply.<br>Never break the vibe.",
+        vidCopy: "Comment or DM on TikTok, X, YouTube, Reddit, IG & FB in your own voice — Helium turns it into natural, native phrasing in a tap.",
+        vidHint: "Tap to pause · Expand top-right for full view",
+        vidExpand: "Expand",
+        vidExpandPrefix: "Expand video: ",
+        vidPause: "Pause",
+        vidPlay: "Play",
+        vidRestartAria: "Restart",
+        vidScrubAria: "Seek video",
+        featEyebrow: "Instant Chat · Real Nuance",
+        featH2: "Sounds like you — never stiff machine translate",
+        f1Eye: "Helium Native Tone",
+        f1H3: "Keep the slang, humor & warmth intact",
+        f1P: "More than literal accuracy — it nails the vibe. Tap Rephrase to cycle natural takes and commit with Space.",
+        f2Eye: "Cross-Language Flow",
+        f2H3: "Beyond ZH↔EN — chat like a local across languages",
+        f2P: "Chinese, English, French, Vietnamese & more — switch languages on the fly and keep every conversation natural.",
+        f3Eye: "Native Polish",
+        f3H3: "Six native themes, one tap away",
+        f3P: "Celadon, Sea Salt, Dusk, Berry, Sunset & Graphite — crafted to feel right at home on your screen.",
+        f4Eye: "Desktop & Mobile",
+        f4H3: "Free on-device translate, or jump to Helium in a snap",
+        f4P: "Zero sign-up needed with Apple on-device translation on Mac — flip any sentence to Helium when you want extra flair.",
+        privEye: "Open Source & Privacy",
+        privH2: "Your voice.<br>Under your control.",
+        acc1Title: "Typing & lexicon stay on your device",
+        acc1Body: "Input decoding, typo fixes, and your personal dictionary run 100% locally — no keystroke logging, no contact scraping.",
+        acc2Title: "On-demand only, zero middleman servers",
+        acc2Body: "Only the current sentence is sent when you trigger translate. No developer backend, no ads, no analytics.",
+        acc3Title: "MIT open source, keys locked in OS Keychain",
+        acc3Body: "Inspect every line on GitHub. Your personal API keys live strictly in the system Keychain and can be cleared anytime.",
+        pvAria: "Local-first privacy architecture diagram",
+        pvPill: "MIT Open Source · Zero Telemetry",
+        pv1Title: "100% Local Typing",
+        pv1Sub: "Rime engine & lexicon run fully offline — type smoothly even without internet.",
+        pv2Title: "Keys Stay With You",
+        pv2Sub: "Stored strictly in OS Keychain / Credential Manager — no middleman accounts.",
+        pv3Title: "Direct Only on Demand",
+        pv3Sub: "Send or stay local, Apple on-device or Helium — every sentence is your call.",
+        pvFoot: "Full data boundaries & cleanup guides are public and transparent.",
+        pvLink: "Read Privacy Policy ↗",
+        dlH2: "Free, open-source.<br>Go chat without borders.",
+        dlSub: "Install SuiYi and carry your real voice into any language",
+        dlDesktop: "Desktop",
+        dlMobile: "Mobile & Source",
+        dlCurrent: "This device",
+        dlMacSub: "Stable 1.3.2 · Apple Silicon & Intel",
+        dlWinSub: "Beta 0.1.0 · Win x64",
+        dlAndroidSub: "Beta APK",
+        dlIosSub: "1.5.2 Source",
+        dlGhSub: "MIT Licensed",
+        dlNoteText: "Community builds are self-signed (not Apple-notarized). Verify downloads come from a632057588/SuiYi Releases. On first macOS launch, approve in System Settings → Privacy & Security → Open Anyway. ",
+        dlInstallLink: "Install Guide",
+        dlSumLink: "Checksums",
+        dlSocialPrefix: "Updates & feedback: ",
+        dlSocialLink: "@DrLewisAI on X",
+        footBrand: "SuiYi · 随译",
+        footSub: "Instant Chat · Human Tone · Open Source · Your Privacy",
+        footRel: "Releases",
+        footPriv: "Privacy",
+        footLog: "Changelog",
+        footIssue: "Issues",
+        footSocial: "Follow @DrLewisAI",
+        footSocialAria: "Follow @DrLewisAI on X",
+        footLic: "Original code MIT · Rime / Octagram BSD · Wanxiang Data CC BY 4.0",
+        footWarn: "Use fictional examples in issue reports — never share real chats or API keys",
+        mbAria: "Quick actions",
+        mbTopAria: "Back to top",
+        lbEsc: "ESC to close",
+        lbDefaultTitle: "Demo Video",
+        lbCloseAria: "Close video modal",
+        lbRestartAria: "Restart video",
+        lbScrubAria: "Video progress",
+        lbRateAria: "Toggle playback speed",
+        wechatName: "WeChat",
+        videos: {
+          main: { title: "Mobile Social Demo", desc: "TikTok · X · YouTube · Reddit · IG / FB live typing & replies" },
+          human: { title: "Helium Native Rephrase", desc: "Cycle natural takes in real time and commit with Space" },
+          multilang: { title: "Cross-Language Chat", desc: "ZH→EN · EN→FR · EN→ZH · VI→ZH seamless local tone" },
+          skins: { title: "Six Native Themes", desc: "Celadon · Sea Salt · Dusk · Berry · Sunset · Graphite" },
+          desktop: { title: "Desktop Chat & Engine Switch", desc: "Flip between Apple on-device & Helium per sentence" }
+        },
+        platforms: {
+          mac: { short: "macOS Stable", ctaTitle: "Download for macOS", ctaSub: "macOS 15+ · Stable 1.3.2", barLabel: "Download macOS 1.3.2" },
+          win: { short: "Windows Beta", ctaTitle: "Download for Windows", ctaSub: "Win x64 · Beta 0.1.0", barLabel: "Download Windows Beta" },
+          android: { short: "Android Beta", ctaTitle: "Download for Android", ctaSub: "Android APK · Beta 0.1.0", barLabel: "Download Android APK" },
+          ios: { short: "iPhone Source", ctaTitle: "iPhone Source Guide", ctaSub: "v1.5.2 · Build from source ↗", barLabel: "iPhone Source Guide ↗" }
+        },
+        phrases: [
+          {
+            pill: "太牛了",
+            takes: [
+              { lang: "ZH → EN · TikTok / YouTube", src: "「太牛了」", out: "Next level!! Actually so sick 🔥" },
+              { lang: "ZH → EN · Rephrase", src: "「太牛了」", out: "No way—you literally crushed it!!" }
+            ],
+            btn: "Rephrase"
+          },
+          {
+            pill: "这是咋弄的呀？",
+            takes: [
+              { lang: "ZH → EN · YouTube Comment", src: "「这是咋弄的呀？」", out: "Wait how did you pull this off??" },
+              { lang: "ZH → EN · Rephrase", src: "「这是咋弄的呀？」", out: "Drop the tutorial rn, I need to know!" }
+            ],
+            btn: "Rephrase"
+          },
+          {
+            pill: "好的呀，么么哒",
+            takes: [
+              { lang: "ZH → EN · IG / FB DM", src: "「好的呀，么么哒」", out: "Okayy heading over rn, love ya! 💕" },
+              { lang: "ZH → EN · Rephrase", src: "「好的呀，么么哒」", out: "Sounds good! On my way, xoxo ✨" }
+            ],
+            btn: "Rephrase"
+          },
+          {
+            pill: "笑死我了",
+            takes: [
+              { lang: "ZH → EN · Reddit / X", src: "「笑死我了」", out: "I’m literally crying 😂" },
+              { lang: "ZH → EN · Rephrase", src: "「笑死我了」", out: "Nah I actually just lost it lmao" }
+            ],
+            btn: "Rephrase"
+          },
+          {
+            pill: "VI→ZH / EN→FR",
+            takes: [
+              { lang: "VI → ZH · FB / Reddit", src: "Đỉnh quá trời ơi, làm sao vậy?", out: "「太牛了吧，这是咋弄的呀？」" },
+              { lang: "EN → FR · IG / YouTube", src: "No way, this looks so good!", out: "Nan mais c’est trop beau !" }
+            ],
+            btn: "Switch language"
+          }
+        ]
+      }
+    };
+
+    const STORE_KEY = "suiyi_docs_lang";
+    const safeStorageGet = (key) => {
+      try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    };
+    const safeStorageSet = (key, val) => {
+      try { window.localStorage.setItem(key, val); } catch (_) {}
+    };
+
+    const detectInitialLang = () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q && q.toLowerCase().startsWith("en")) return "en";
+        if (q && q.toLowerCase().startsWith("zh")) return "zh";
+      } catch (_) {}
+      const hash = (window.location.hash || "").toLowerCase();
+      if (hash === "#en") return "en";
+      if (hash === "#zh") return "zh";
+      const saved = safeStorageGet(STORE_KEY);
+      if (saved === "en" || saved === "zh") return saved;
+      const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "zh").toLowerCase();
+      return navLang.startsWith("zh") ? "zh" : "en";
+    };
+
+    let currentLang = detectInitialLang();
+    const metaDesc = document.querySelector('meta[name="description"]');
+
+    /* 1. Sticky Header + Active Nav Scroll-Spy + Mobile Floating Bar */
+    const header = document.getElementById("siteHeader");
+    const mobileBar = document.getElementById("mobileBar");
+    const heroSection = document.getElementById("heroSection");
+    const downloadSection = document.getElementById("download");
+    const navLinks = Array.from(document.querySelectorAll(".nav-center a[data-nav]"));
+    const navTargets = navLinks.map((a) => ({ id: a.dataset.nav, el: document.getElementById(a.dataset.nav), link: a })).filter((x) => x.el);
+
+    const syncScrollUI = () => {
+      const y = window.scrollY;
+      header.classList.toggle("is-scrolled", y > 12);
+
+      // Active nav link
+      const probe = y + 140;
+      let activeId = "";
+      for (const item of navTargets) {
+        if (probe >= item.el.offsetTop) activeId = item.id;
+      }
+      navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.nav === activeId));
+
+      // Mobile floating bar visibility: show after passing Hero CTA, hide inside #download
+      if (mobileBar && heroSection && downloadSection) {
+        const heroBottom = heroSection.getBoundingClientRect().bottom;
+        const dlTop = downloadSection.getBoundingClientRect().top;
+        const showBar = heroBottom < 120 && dlTop > window.innerHeight * 0.72 && !document.body.classList.contains("modal-open");
+        mobileBar.classList.toggle("is-shown", showBar);
+      }
+    };
+    window.addEventListener("scroll", syncScrollUI, { passive: true });
+    window.addEventListener("resize", syncScrollUI, { passive: true });
+    syncScrollUI();
+
+    /* 2. Mobile Navigation Sheet */
+    const mobileSheet = document.getElementById("mobileSheet");
+    const menuOpenBtn = document.getElementById("menuOpenBtn");
+    const menuCloseBtn = document.getElementById("menuCloseBtn");
+
+    const setSheetOpen = (open, restoreFocus = true) => {
+      mobileSheet.classList.toggle("is-open", open);
+      document.body.classList.toggle("modal-open", open);
+      menuOpenBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        menuCloseBtn.focus({ preventScroll: true });
+      } else {
+        if (restoreFocus) menuOpenBtn.focus({ preventScroll: true });
+        syncScrollUI();
+      }
+    };
+
+    menuOpenBtn.addEventListener("click", () => setSheetOpen(true));
+    menuCloseBtn.addEventListener("click", () => setSheetOpen(false));
+    mobileSheet.querySelectorAll("[data-close-sheet]").forEach((el) => {
+      const isNavLink = el.tagName === "A";
+      el.addEventListener("click", () => setSheetOpen(false, !isNavLink));
+    });
+
+    /* 3. Smart OS / Device Detection across Hero CTA, Mobile Bar & Download Tiles */
+    const ICONS = {
+      apple: '<svg width="23" height="27" viewBox="0 0 24 28" fill="currentColor"><path d="M19.6 14.9c0-3 2.4-4.5 2.5-4.6-1.4-2-3.5-2.3-4.3-2.3-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 0-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.4 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.6-2.9 1.2-1.7 1.6-3.3 1.7-3.4-.1 0-3.3-1.3-3.3-5ZM16.7 6.1c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.3.1 2.7-.7 3.5-1.7Z"/></svg>',
+      win: '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2 3.5 11 2.2v9H2v-7.7Zm10-1.4L22 1v10.2H12V2.1ZM2 12.8h9v9L2 20.5v-7.7Zm10 0h10V23l-10-1.1v-9.1Z"/></svg>',
+      android: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.5 19.2 6.8a.4.4 0 1 0-.7-.4l-1.6 2.8a9.8 9.8 0 0 0-9.8 0L5.5 6.4a.4.4 0 1 0-.7.4l1.6 2.7A8.8 8.8 0 0 0 2 17h20a8.8 8.8 0 0 0-4.4-7.5ZM8.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>'
+    };
+
+    const PLATFORM_META = {
+      mac: {
+        href: "https://github.com/a632057588/SuiYi/releases/download/mac-v1.3.2/SuiYi-Community-Mac-1.3.2-universal.dmg",
+        external: false,
+        icon: ICONS.apple
+      },
+      win: {
+        href: "https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Windows-x64-0.1.0-dev.exe",
+        external: false,
+        icon: ICONS.win
+      },
+      android: {
+        href: "https://github.com/a632057588/SuiYi/releases/download/ports-v0.1.0-beta.1/SuiYi-Android-0.1.0-dev.apk",
+        external: false,
+        icon: ICONS.android
+      },
+      ios: {
+        href: "https://github.com/a632057588/SuiYi#iphone-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B",
+        external: true,
+        icon: ICONS.apple
+      }
+    };
+
+    const detectPlatform = () => {
+      const ua = navigator.userAgent || "";
+      const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+      if (/Android/i.test(ua)) return "android";
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) return "ios";
+      if (/Win/i.test(plat) || /Windows/i.test(ua)) return "win";
+      return "mac";
+    };
+
+    const currentOS = detectPlatform();
+    const heroDl = document.getElementById("heroDl");
+    const heroDlIcon = document.getElementById("heroDlIcon");
+    const heroDlTitle = document.getElementById("heroDlTitle");
+    const heroDlSub = document.getElementById("heroDlSub");
+    const sheetCta = document.getElementById("sheetCta");
+    const mobileBarCta = document.getElementById("mobileBarCta");
+    const heroPlatforms = document.getElementById("heroPlatforms");
+
+    const applyLink = (el, meta) => {
+      if (!el) return;
+      el.href = meta.href;
+      if (meta.external) {
+        el.target = "_blank";
+        el.rel = "noopener noreferrer";
+      } else {
+        el.removeAttribute("target");
+        el.removeAttribute("rel");
+      }
+    };
+
+    const renderPlatformCTAs = () => {
+      const dict = I18N[currentLang];
+      const meta = PLATFORM_META[currentOS];
+      const copy = dict.platforms[currentOS];
+
+      applyLink(heroDl, meta);
+      heroDlIcon.innerHTML = meta.icon;
+      heroDlTitle.textContent = copy.ctaTitle;
+      heroDlSub.textContent = copy.ctaSub;
+
+      applyLink(sheetCta, meta);
+      sheetCta.textContent = copy.barLabel;
+
+      applyLink(mobileBarCta, meta);
+      mobileBarCta.textContent = copy.barLabel;
+
+      heroPlatforms.textContent = "";
+      const order = ["ios", "android", "win", "mac"].filter((k) => k !== currentOS);
+      order.forEach((key) => {
+        const a = document.createElement("a");
+        a.textContent = dict.platforms[key].short;
+        applyLink(a, PLATFORM_META[key]);
+        heroPlatforms.append(a);
+      });
+      const ghLink = document.createElement("a");
+      ghLink.href = "https://github.com/a632057588/SuiYi";
+      ghLink.target = "_blank";
+      ghLink.rel = "noopener noreferrer";
+      ghLink.textContent = dict.ghLink;
+      heroPlatforms.append(ghLink);
+
+      document.querySelectorAll("[data-os-tile]").forEach((tile) => {
+        tile.classList.toggle("primary", tile.dataset.osTile === currentOS);
+      });
+    };
+
+    /* 4. Global Social & Chat Platform Marquee */
+    const APPS = [
+      ["TikTok", "#111111", "♪"],
+      ["X", "#0f1419", "X"],
+      ["YouTube", "#ff0000", "▶"],
+      ["Reddit", "#ff4500", "r/"],
+      ["Instagram", "#d62976", "IG"],
+      ["Facebook", "#1877f2", "f"],
+      ["WhatsApp", "#25d366", "W"],
+      ["Discord", "#5865f2", "D"],
+      ["Telegram", "#229ed9", "T"],
+      ["Threads", "#181818", "@"],
+      ["Messenger", "#0084ff", "M"],
+      ["__wechat__", "#07c160", "微"],
+      ["LINE", "#06c755", "L"],
+      ["Slack", "#4a154b", "#"]
+    ];
+    const track = document.getElementById("marqueeTrack");
+    const wechatNodes = [];
+    [...APPS, ...APPS].forEach(([name, bg, glyph]) => {
+      const chip = document.createElement("span");
+      chip.className = "app-chip";
+      const dot = document.createElement("span");
+      dot.className = "app-dot";
+      dot.style.background = bg;
+      dot.textContent = glyph;
+      const label = document.createElement("span");
+      if (name === "__wechat__") {
+        label.textContent = I18N[currentLang].wechatName;
+        wechatNodes.push({ label, dot });
+      } else {
+        label.textContent = name;
+      }
+      chip.append(dot, label);
+      track.append(chip);
+    });
+
+    /* 5. Tactile "人味一句试看" / "Try the Human Tone" Interactive Strip */
+    let phraseIdx = 0;
+    let takeIdx = 0;
+    let switchTimer = 0;
+    const tasteFlow = document.getElementById("tasteFlow");
+    const tasteLang = document.getElementById("tasteLang");
+    const tasteIn = document.getElementById("tasteIn");
+    const tasteOut = document.getElementById("tasteOut");
+    const tasteAltBtn = document.getElementById("tasteAltBtn");
+    const tasteAltLabel = document.getElementById("tasteAltLabel");
+    const tastePills = Array.from(document.querySelectorAll(".taste-pill"));
+
+    const renderPhrase = (animate) => {
+      const phrases = I18N[currentLang].phrases;
+      const item = phrases[phraseIdx];
+      const take = item.takes[takeIdx % item.takes.length];
+      tastePills.forEach((btn, i) => {
+        const active = i === phraseIdx;
+        btn.textContent = phrases[i].pill;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      tasteAltLabel.textContent = item.btn;
+
+      const applyText = () => {
+        tasteLang.textContent = take.lang;
+        tasteIn.textContent = take.src;
+        tasteOut.textContent = take.out;
+      };
+
+      if (!animate) {
+        applyText();
+        return;
+      }
+      clearTimeout(switchTimer);
+      tasteFlow.classList.add("is-switching");
+      switchTimer = setTimeout(() => {
+        applyText();
+        tasteFlow.classList.remove("is-switching");
+      }, 150);
+    };
+
+    tastePills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.phrase);
+        const phrases = I18N[currentLang].phrases;
+        if (idx === phraseIdx) {
+          takeIdx = (takeIdx + 1) % phrases[phraseIdx].takes.length;
+        } else {
+          phraseIdx = idx;
+          takeIdx = 0;
+        }
+        renderPhrase(true);
+      });
+    });
+
+    tasteAltBtn.addEventListener("click", () => {
+      const phrases = I18N[currentLang].phrases;
+      takeIdx = (takeIdx + 1) % phrases[phraseIdx].takes.length;
+      tasteAltBtn.classList.toggle("is-spun");
+      renderPhrase(true);
+    });
+
+    /* 6. Premium Video Players + Battery-Saving Offscreen Pause + Lightbox */
+    const ICON_PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.2-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
+    const ICON_PAUSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+
+    const formatSec = (s) => {
+      if (!Number.isFinite(s) || s < 0) return "0:00";
+      const total = Math.floor(s);
+      const m = Math.floor(total / 60);
+      const sec = total % 60;
+      return m + ":" + (sec < 10 ? "0" : "") + sec;
+    };
+
+    const bindScrub = (scrubEl, video, onSeek) => {
+      let dragging = false;
+      const seekAt = (clientX) => {
+        if (!video.duration) return;
+        const rect = scrubEl.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        video.currentTime = ratio * video.duration;
+        if (onSeek) onSeek(ratio);
+      };
+
+      scrubEl.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        dragging = true;
+        scrubEl.setPointerCapture(e.pointerId);
+        seekAt(e.clientX);
+      });
+      scrubEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        seekAt(e.clientX);
+      });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (scrubEl.hasPointerCapture(e.pointerId)) scrubEl.releasePointerCapture(e.pointerId);
+      };
+      scrubEl.addEventListener("pointerup", endDrag);
+      scrubEl.addEventListener("pointercancel", endDrag);
+      scrubEl.addEventListener("click", (e) => e.stopPropagation());
+      scrubEl.addEventListener("keydown", (e) => {
+        if (!video.duration) return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          video.currentTime = Math.min(video.duration, video.currentTime + 2);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          video.currentTime = Math.max(0, video.currentTime - 2);
+        }
+      });
+    };
+
+    const players = [];
+    const lightbox = document.getElementById("lightbox");
+    const lbStage = document.getElementById("lbStage");
+    const lbVideo = document.getElementById("lbVideo");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbDesc = document.getElementById("lbDesc");
+    const lbClose = document.getElementById("lbClose");
+    const lbToggle = document.getElementById("lbToggle");
+    const lbRestart = document.getElementById("lbRestart");
+    const lbScrub = document.getElementById("lbScrub");
+    const lbFill = document.getElementById("lbFill");
+    const lbTime = document.getElementById("lbTime");
+    const lbRate = document.getElementById("lbRate");
+    let lbTriggerBtn = null;
+    let lbActiveKey = null;
+    let lbOpen = false;
+
+    const syncLightboxUI = () => {
+      const dict = I18N[currentLang];
+      const paused = lbVideo.paused;
+      lbToggle.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+      lbToggle.setAttribute("aria-label", paused ? dict.vidPlay : dict.vidPause);
+      if (lbActiveKey && dict.videos[lbActiveKey]) {
+        lbTitle.textContent = dict.videos[lbActiveKey].title;
+        lbDesc.textContent = dict.videos[lbActiveKey].desc;
+      }
+      if (lbVideo.duration) {
+        const pct = (lbVideo.currentTime / lbVideo.duration) * 100;
+        lbFill.style.width = pct.toFixed(1) + "%";
+        lbScrub.setAttribute("aria-valuenow", String(Math.round(pct)));
+        lbTime.textContent = formatSec(lbVideo.currentTime) + " / " + formatSec(lbVideo.duration);
+      }
+    };
+
+    const openLightbox = (box, triggerBtn) => {
+      const srcVideo = box.querySelector("video");
+      lbTriggerBtn = triggerBtn;
+      lbActiveKey = box.dataset.vidKey || null;
+      lbOpen = true;
+      // Pause inline players while lightbox is active
+      players.forEach((p) => { if (!p.video.paused) p.video.pause(); });
+
+      const dict = I18N[currentLang];
+      const meta = (lbActiveKey && dict.videos[lbActiveKey]) || { title: box.dataset.title || "", desc: box.dataset.desc || "" };
+      lbTitle.textContent = meta.title;
+      lbDesc.textContent = meta.desc;
+      lbVideo.playbackRate = 1;
+      lbRate.textContent = "1.0×";
+
+      // Match exact video aspect ratio so lightbox hugs frame cleanly from frame 0
+      const isCompact = box.classList.contains("compact");
+      const isWide = box.classList.contains("wide");
+      const ratioStr = isCompact ? "720 / 560" : isWide ? "960 / 560" : "16 / 9";
+      const ratioNum = isCompact ? "1.2857" : isWide ? "1.7143" : "1.7778";
+      lbStage.style.setProperty("--lb-ratio", ratioStr);
+      lbStage.style.setProperty("--lb-ratio-num", ratioNum);
+
+      const posterAttr = srcVideo.getAttribute("poster");
+      if (posterAttr) lbVideo.setAttribute("poster", posterAttr);
+      else lbVideo.removeAttribute("poster");
+
+      const targetSrc = srcVideo.getAttribute("src");
+      const startTime = srcVideo.currentTime || 0;
+      if (lbVideo.getAttribute("src") !== targetSrc) {
+        lbVideo.setAttribute("src", targetSrc);
+        lbVideo.load();
+      }
+      const startPlay = () => {
+        if (lbVideo.duration && startTime < lbVideo.duration) {
+          lbVideo.currentTime = startTime;
+        }
+        lbVideo.play().catch(() => {});
+        syncLightboxUI();
+      };
+      if (lbVideo.readyState >= 1) {
+        startPlay();
+      } else {
+        lbVideo.addEventListener("loadedmetadata", startPlay, { once: true });
+      }
+
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      syncScrollUI();
+      lbClose.focus();
+    };
+
+    const closeLightbox = () => {
+      if (!lbOpen) return;
+      lbOpen = false;
+      lbVideo.pause();
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      syncScrollUI();
+      // Resume visible inline videos that were not manually paused
+      players.forEach((p) => {
+        if (p.inView && !p.userPaused) p.video.play().catch(() => {});
+      });
+      if (lbTriggerBtn) lbTriggerBtn.focus({ preventScroll: true });
+    };
+
+    lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lbVideo.addEventListener("click", () => {
+      if (lbVideo.paused) lbVideo.play().catch(() => {});
+      else lbVideo.pause();
+    });
+    lbToggle.addEventListener("click", () => {
+      if (lbVideo.paused) lbVideo.play().catch(() => {});
+      else lbVideo.pause();
+    });
+    lbRestart.addEventListener("click", () => {
+      lbVideo.currentTime = 0;
+      lbVideo.play().catch(() => {});
+    });
+    lbRate.addEventListener("click", () => {
+      const next = lbVideo.playbackRate === 1 ? 0.75 : 1;
+      lbVideo.playbackRate = next;
+      lbRate.textContent = next === 1 ? "1.0×" : "0.75×";
+    });
+    lbVideo.addEventListener("play", syncLightboxUI);
+    lbVideo.addEventListener("pause", syncLightboxUI);
+    lbVideo.addEventListener("timeupdate", syncLightboxUI);
+    lbVideo.addEventListener("loadedmetadata", syncLightboxUI);
+    bindScrub(lbScrub, lbVideo, () => syncLightboxUI());
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (lbOpen) closeLightbox();
+        else if (mobileSheet.classList.contains("is-open")) setSheetOpen(false);
+      }
+    });
+
+    document.querySelectorAll("[data-player]").forEach((box) => {
+      const video = box.querySelector("video");
+      const toggleBtn = box.querySelector("[data-toggle]");
+      const restartBtn = box.querySelector("[data-restart]");
+      const expandBtn = box.querySelector("[data-expand]");
+      const scrub = box.querySelector("[data-scrub]");
+      const fill = box.querySelector(".vid-fill");
+      const hairline = box.querySelector(".vid-hairline i");
+      const timeEl = box.querySelector("[data-time]");
+      const dock = box.querySelector("[data-dock]");
+
+      const updatePlayerUI = () => {
+        const dict = I18N[currentLang];
+        const paused = video.paused;
+        box.classList.toggle("is-paused", paused);
+        if (toggleBtn) {
+          toggleBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+          toggleBtn.setAttribute("aria-label", paused ? dict.vidPlay : dict.vidPause);
+        }
+        const key = box.dataset.vidKey;
+        if (key && dict.videos[key]) {
+          box.dataset.title = dict.videos[key].title;
+          box.dataset.desc = dict.videos[key].desc;
+          if (expandBtn) expandBtn.setAttribute("aria-label", dict.vidExpandPrefix + dict.videos[key].title);
+        }
+      };
+
+      const state = { box, video, userPaused: false, inView: true, updatePlayerUI };
+      players.push(state);
+
+      const updateProgress = () => {
+        if (!video.duration) return;
+        const pct = (video.currentTime / video.duration) * 100;
+        const w = pct.toFixed(1) + "%";
+        if (fill) fill.style.width = w;
+        if (hairline) hairline.style.width = w;
+        if (scrub) scrub.setAttribute("aria-valuenow", String(Math.round(pct)));
+        if (timeEl) timeEl.textContent = formatSec(video.currentTime);
+      };
+
+      const togglePlay = () => {
+        if (video.paused) {
+          state.userPaused = false;
+          video.play().catch(() => {});
+        } else {
+          state.userPaused = true;
+          video.pause();
+        }
+        updatePlayerUI();
+      };
+
+      box.addEventListener("click", togglePlay);
+      if (dock) dock.addEventListener("click", (e) => e.stopPropagation());
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePlay();
+        });
+      }
+      if (restartBtn) {
+        restartBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.userPaused = false;
+          video.currentTime = 0;
+          video.play().catch(() => {});
+          updatePlayerUI();
+        });
+      }
+      if (expandBtn) {
+        expandBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openLightbox(box, expandBtn);
+        });
+      }
+      if (scrub) bindScrub(scrub, video, updateProgress);
+
+      video.addEventListener("play", updatePlayerUI);
+      video.addEventListener("pause", updatePlayerUI);
+      video.addEventListener("timeupdate", updateProgress);
+      video.addEventListener("loadedmetadata", updateProgress);
+      updatePlayerUI();
+    });
+
+    // Pause offscreen videos to save mobile battery & CPU
+    if ("IntersectionObserver" in window) {
+      const vidObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const p = players.find((item) => item.box === entry.target);
+          if (!p) return;
+          p.inView = entry.isIntersecting;
+          if (lbOpen) return;
+          if (entry.isIntersecting) {
+            if (!p.userPaused) p.video.play().catch(() => {});
+          } else if (!p.video.paused) {
+            p.video.pause();
+          }
+        });
+      }, { threshold: 0.2 });
+
+      players.forEach((p) => vidObserver.observe(p.box));
+    }
+
+    /* 7. Apply Language Instantaneously (zero video reload) */
+    const langButtons = Array.from(document.querySelectorAll("[data-set-lang]"));
+
+    const applyLanguage = (lang, { persist = false, syncUrl = false } = {}) => {
+      currentLang = lang === "en" ? "en" : "zh";
+      const dict = I18N[currentLang];
+
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.title;
+      if (metaDesc) metaDesc.setAttribute("content", dict.desc);
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (Object.prototype.hasOwnProperty.call(dict, key)) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const key = el.dataset.i18nHtml;
+        if (Object.prototype.hasOwnProperty.call(dict, key)) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+        el.dataset.i18nAttr.split(",").forEach((pair) => {
+          const [attr, key] = pair.split(":").map((s) => s.trim());
+          if (attr && key && Object.prototype.hasOwnProperty.call(dict, key)) {
+            el.setAttribute(attr, dict[key]);
+          }
+        });
+      });
+
+      langButtons.forEach((btn) => {
+        const active = btn.dataset.setLang === currentLang;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      wechatNodes.forEach(({ label, dot }) => {
+        label.textContent = dict.wechatName;
+        dot.textContent = currentLang === "en" ? "W" : "微";
+      });
+
+      renderPlatformCTAs();
+      renderPhrase(false);
+      players.forEach((p) => p.updatePlayerUI());
+      if (lbOpen) syncLightboxUI();
+
+      if (persist) safeStorageSet(STORE_KEY, currentLang);
+      if (syncUrl && window.location.protocol !== "file:") {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("lang", currentLang);
+          if (url.hash.toLowerCase() === "#en" || url.hash.toLowerCase() === "#zh") url.hash = "";
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        } catch (_) {}
+      }
+    };
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.setLang === currentLang) return;
+        applyLanguage(btn.dataset.setLang, { persist: true, syncUrl: true });
+      });
+    });
+
+    applyLanguage(currentLang, { persist: false, syncUrl: false });
+
+    /* 8. Privacy Accordion synced with Local-First Architecture Nodes */
+    const accItems = Array.from(document.querySelectorAll("#privacyAcc .acc-item"));
+    const pvNodes = Array.from(document.querySelectorAll("#pvNodes .pv-node"));
+
+    const highlightPvNode = (idx) => {
+      pvNodes.forEach((node) => {
+        node.classList.toggle("highlight", node.dataset.pv === String(idx));
+      });
+    };
+
+    accItems.forEach((item) => {
+      const btn = item.querySelector(".acc-btn");
+      btn.addEventListener("click", () => {
+        const willOpen = !item.classList.contains("open");
+        accItems.forEach((other) => {
+          other.classList.remove("open");
+          other.querySelector(".acc-btn").setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          item.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+          highlightPvNode(item.dataset.node);
+        }
+      });
+    });
+
+    /* 9. Smooth Scroll-Reveal (respecting prefers-reduced-motion) */
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (!reducedMotion && "IntersectionObserver" in window && revealEls.length) {
+      document.documentElement.classList.add("reveal-ready");
+      const revObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+      revealEls.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96) {
+          el.classList.add("is-visible");
+        } else {
+          revObserver.observe(el);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
