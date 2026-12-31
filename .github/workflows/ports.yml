@@ -97,6 +97,13 @@ jobs:
           }
           if ((Test-Path $libraries) -contains $true) { throw 'Keyboard was not removed' }
           Write-Host 'PASS installer, TSF registration and removal'
+      - name: Upload the verified Windows installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SuiYi-Windows-x64
+          path: build-win/Release/SuiYi-Windows-x64-test.exe
+          if-no-files-found: error
+          retention-days: 30
 
   android:
     runs-on: ubuntu-24.04
