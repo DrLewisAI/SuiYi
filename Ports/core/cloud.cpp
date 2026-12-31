@@ -1,10 +1,6 @@
 #include "core.h"
 #include <json.hpp>
-#include <algorithm>
-#include <map>
-#include <cstring>
 #include <stdexcept>
-#include <cctype>
 
 namespace sy {
 using Json=nlohmann::json;
@@ -57,37 +53,5 @@ Text decodeReply(Service service,const Text& response){
         for(auto c:text)if(uint8_t(c)<32 && c!='\n' && c!='\r' && c!='\t')return {};
         return text;
     }catch(...){return {};}
-}
-
-static std::map<Text,int> details(const Text& text){
-    std::map<Text,int> keys;
-    auto ascii=[](char c){return std::isalnum(uint8_t(c)) || c=='-' || c=='_';};
-    for(size_t i=0;i<text.size();){
-        size_t from=i;
-        if(!text.compare(i,8,"https://")||!text.compare(i,7,"http://")){
-            while(i<text.size() && uint8_t(text[i])>32 && uint8_t(text[i])<127)++i;
-            auto end=i;
-            while(end>from && std::strchr(",.)!?:;",text[end-1]))--end;
-            keys[text.substr(from,end-from)]++;
-        }else if(text[i]=='@'){
-            i++;
-            while(i<text.size() && ascii(text[i]))++i;
-            if(i>from+1)keys[text.substr(from,i-from)]++;
-        }else if(std::isdigit(uint8_t(text[i]))){
-            do{++i;}while(i<text.size() && (std::isdigit(uint8_t(text[i])) ||
-              ((text[i]==',' || text[i]=='.' || text[i]=='-') && i+1<text.size() && std::isdigit(uint8_t(text[i+1])))));
-            keys[text.substr(from,i-from)]++;
-        }else if(ascii(text[i])){
-            bool digit=false,alpha=false;
-            while(i<text.size() && ascii(text[i])){
-                digit|=bool(std::isdigit(uint8_t(text[i])));alpha|=bool(std::isalpha(uint8_t(text[i])));++i;
-            }
-            if(alpha && digit)keys[text.substr(from,i-from)]++;
-        }else ++i;
-    }
-    return keys;
-}
-bool preservesDetails(const Text& input,const Text& translated){
-    return !translated.empty() && details(input)==details(translated);
 }
 }
